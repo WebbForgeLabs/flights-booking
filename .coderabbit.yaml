@@ -1,0 +1,61 @@
+# Esquema V2 da CodeRabbit (sem `version`). Referencia: docs/adr/0004 e docs/08 do blueprint.
+language: pt-BR
+reviews:
+  profile: assertive
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^main$"
+  path_filters:
+    - "!package-lock.json"
+    - "!**/dist/**"
+    - "!.tlc/**"
+    - "!.wrangler/**"
+    - "!.vinext/**"
+  path_instructions:
+    - path: "libs/domain/**"
+      instructions: |
+        Sem dependencias externas e sem I/O. Datas de negocio em America/Sao_Paulo, nunca fatia UTC.
+        Regras de busca, Luhn e formato FZ- ficam aqui, com teste unitario.
+    - path: "libs/api-contracts/**"
+      instructions: |
+        Apenas zod e scope:shared. Erros no envelope { error: code }. Nunca devolver err.message interno.
+    - path: "libs/db/**"
+      instructions: |
+        SQL parametrizado ($1, $2), sem interpolacao de string. Todo metodo novo de Store atualiza
+        store.ts, MemoryStore e PgStore juntos. Migration aplicada e imutavel: corrija com uma nova.
+    - path: "libs/payments/**"
+      instructions: |
+        PAN e CVV nunca sao persistidos, nunca vao a log e nunca voltam em resposta.
+        Persistir somente os 4 ultimos digitos.
+    - path: "apps/api/**"
+      instructions: |
+        app.ts so compoe plugins e rotas, sem logica de negocio. POST com CSRF e rate limit.
+        O preco cobrado vem sempre da oferta gravada no servidor, nunca do body.
+    - path: "apps/web/**"
+      instructions: |
+        Sem fs, sem pg, sem fastify. O web roda como Worker (vinext + Cloudflare, ADR-0003).
+        Chamadas somente para /api do mesmo origin.
+    - path: "docs/adr/**"
+      instructions: |
+        ADR aceito nao se edita. Para mudar uma decisao, crie um ADR novo que supera o anterior.
+    - path: ".github/workflows/**"
+      instructions: |
+        Actions fixadas por SHA de 40 caracteres. Permissoes minimas (contents: read).
+        ZE_CI_TOKEN nunca pode ficar acessivel a job de PR vindo de fork.
+  tools:
+    eslint:
+      enabled: true
+      config_file: eslint.config.mjs
+    gitleaks:
+      enabled: true
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - files: "AGENTS.md,docs/review-guidelines.md"
+        applyTo: "**/*.ts,**/*.tsx,**/*.mjs,**/*.yml,**/*.yaml"
+      - files: "docs/adr/**/*.md"
+        applyTo: "docs/adr/**/*.md,**/*.ts,**/*.tsx"

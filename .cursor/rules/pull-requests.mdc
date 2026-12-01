@@ -1,0 +1,14 @@
+---
+description: Entrega por PR: main protegida, squash merge, checks obrigatorios e resposta aos comentarios do CodeRabbit.
+alwaysApply: false
+---
+
+# Entrega por PR
+
+- Nunca faça push direto na `main`. Crie uma branch, abra um PR e faça squash merge.
+- Antes de abrir o PR, rode `npm run lint`, `npm run typecheck` e o teste do que mudou.
+- Preencha `.github/pull_request_template.md` com o motivo, a prova e o impacto em permissão.
+- Checks obrigatórios: `check` e `web-zephyr` (ver `.github/workflows/ci.yml`).
+- Revisão do CodeRabbit (`.coderabbit.yaml`): responda cada comentário com a correção ou com uma justificativa curta. Não resolva sem responder.
+- Não altere ADR aceito. Para mudar uma decisão, crie um ADR novo que supera o anterior.
+- Deploy de produção na Zephyr é promoção manual de tag, nunca automática a partir do merge.

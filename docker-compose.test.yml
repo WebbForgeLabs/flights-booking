@@ -1,0 +1,16 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: zephyr
+      POSTGRES_PASSWORD: zephyr
+      POSTGRES_DB: zephyr_test
+    ports:
+      - "5438:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zephyr -d zephyr_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

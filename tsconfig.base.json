@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "jsx": "preserve",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@zephyr/domain": ["libs/domain/src/index.ts"],
+      "@zephyr/api-contracts": ["libs/api-contracts/src/index.ts"],
+      "@zephyr/db": ["libs/db/src/index.ts"],
+      "@zephyr/payments": ["libs/payments/src/index.ts"]
+    }
+  }
+}

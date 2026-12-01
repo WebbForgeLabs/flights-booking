@@ -1,0 +1,1 @@
+{ "name": "payments", "$schema": "../../node_modules/nx/schemas/project-schema.json", "sourceRoot": "libs/payments/src", "projectType": "library", "tags": ["type:infra", "scope:api"], "targets": {} }

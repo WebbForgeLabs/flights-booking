@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.nx/
+.wrangler/
+.vinext/
+.zephyr/
+.env
+.DS_Store
+*.tsbuildinfo
+coverage/
+.tlc/harness/state/
+.data/
+.next/
+next-env.d.ts
