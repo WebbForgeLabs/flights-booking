@@ -1,7 +1,5 @@
-export default function Page() {
-  return (
-    <main>
-      <h1>Busca de voos</h1>
-    </main>
-  );
+import { BuscaForm } from '../features/reserva/BuscaForm';
+
+export default function HomePage() {
+  return <BuscaForm />;
 }

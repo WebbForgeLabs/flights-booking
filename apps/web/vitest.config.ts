@@ -8,6 +8,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: {
     alias: {
+      '@': `${root}/apps/web`,
       '@zephyr/domain': `${root}/libs/domain/src/index.ts`,
       '@zephyr/api-contracts': `${root}/libs/api-contracts/src/index.ts`,
     },
