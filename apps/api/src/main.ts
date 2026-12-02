@@ -2,7 +2,8 @@ import pg from 'pg';
 import { MemoryStore, PgStore } from '@zephyr/db';
 import { buildApp } from './app.js';
 
-const port = Number(process.env.API_PORT ?? 3022);
+// why: Railway injects PORT; local/dev keeps API_PORT (default 3022).
+const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3022);
 const databaseUrl = process.env.DATABASE_URL?.trim();
 
 const store = databaseUrl
