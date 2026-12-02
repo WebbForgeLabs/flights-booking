@@ -33,5 +33,5 @@
 | C15 | PAG-04 | run `npm run test:api` \| `reservas` passa |
 | C16 | PAG-05, PAG-06 | run `npm run test:api` \| `reservas` passa |
 | C17 | UI-01 a UI-05 | run `npm run typecheck` e `npm run build:web` |
-| C18 | Funil aprovado gera `FZ-` | run `npm run test:api` \| `funil-e2e` approve → `FZ-` (Playwright headless fica para PR posterior) |
-| C19 | Funil recusado não cria reserva | run `npm run test:api` \| `funil-e2e` decline → `402` e `GET` 404 |
+| C18 | Funil aprovado gera `FZ-` | run `npm run test:e2e` \| approve → confirmação `FZ-` |
+| C19 | Funil recusado não cria reserva | run `npm run test:e2e` \| decline → permanece no checkout |
