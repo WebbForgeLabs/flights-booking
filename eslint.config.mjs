@@ -47,7 +47,20 @@ export default tseslint.config(
   },
   {
     files: ['libs/domain/src/**/*.ts'],
-    rules: banImports(['[a-z@]*'], 'libs/domain nao importa pacotes nem outras libs.'),
+    rules: {
+      // invariant: domain is pure — relative ./ modules only, never packages.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\./)',
+              message: 'libs/domain nao importa pacotes nem outras libs.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['libs/api-contracts/src/**/*.ts'],
