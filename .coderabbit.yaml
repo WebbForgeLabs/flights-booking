@@ -1,4 +1,4 @@
-# Esquema V2 da CodeRabbit (sem `version`). Referencia: docs/adr/0004 e docs/08 do blueprint.
+# Esquema V2 da CodeRabbit (sem `version`). Referencia: docs/adr/0004 e AGENTS.md.
 language: pt-BR
 reviews:
   profile: assertive

@@ -2,7 +2,7 @@
 
 ## Problema
 
-Não há produto neste repositório, só o blueprint. Precisamos de um primeiro fluxo ponta a ponta para validar o spine: um visitante busca voos, escolhe um, revisa, paga com cartão fictício e recebe um reservation ID.
+Um visitante anônimo precisa buscar voos, escolher um, revisar, pagar com cartão fictício e receber um reservation ID `FZ-XXXXXXXX`, sem conta e sem chave de API obrigatória.
 
 ## Aposta
 
