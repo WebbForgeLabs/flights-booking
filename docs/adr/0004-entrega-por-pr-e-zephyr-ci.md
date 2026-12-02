@@ -22,4 +22,11 @@ O repositório é `WebbForgeLabs/flights-booking`, público e sem histórico ant
 - O primeiro build de cada PR depende do secret `ZEPHYR_CI_TOKEN`. Sem o secret, o job `web-zephyr` falha com erro de autenticação.
 - A atribuição do deploy usa a conta GitHub do ator. Cada colaborador que dispara deploy precisa ligar a conta GitHub em Git Providers na Zephyr.
 - `security.yml` (gitleaks, CodeQL, Semgrep, Trivy) e `deploy.yml` do blueprint ficam para um PR posterior.
-- A verificação do deploy (URL de preview) entra como evidência no ADR-0003 quando existir.
+- A verificação do deploy (URL de preview) fica registrada nesta ADR, no branch do PR que a introduz; ADR-0003 aceita não é editada.
+
+## Verification (PR #1)
+
+- Run: https://github.com/WebbForgeLabs/flights-booking/actions/runs/46920977578
+- Jobs: `check` success; `web-zephyr` success (head `010c746`).
+- Preview Zephyr: https://di-go-bolina-96-flights-zephyr-flights-booking-we-c9a70c043-ze.zephyrcloud.app/
+- Snapshot log: `flights-zephyr.flights-booking.webbforgelabs#96`, ator `di_go_bolina`.
