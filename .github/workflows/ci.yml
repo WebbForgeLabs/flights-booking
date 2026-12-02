@@ -21,8 +21,9 @@ env:
 jobs:
   check:
     name: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # why: Playwright 1.57 cannot install Chromium deps on ubuntu26 (ubuntu-latest drift).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -34,10 +35,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
 
   web-zephyr:
     name: web-zephyr
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Pull request vindo de fork nao recebe secret; o job e pulado para ele.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.fork != true

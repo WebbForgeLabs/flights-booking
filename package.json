@@ -13,6 +13,7 @@
     "test:api": "npx vitest run --config apps/api/vitest.config.ts",
     "test:web": "npx vitest run --config apps/web/vitest.config.ts",
     "test:pg": "bash scripts/test-pg.sh",
+    "test:e2e": "npx playwright test",
     "test": "bash scripts/test-all.sh"
   },
   "dependencies": {
@@ -30,12 +31,13 @@
     "@cloudflare/vite-plugin": "^1.70.2",
     "@eslint/js": "^10.0.0",
     "@nx/eslint-plugin": "20.8.0",
+    "@playwright/test": "^1.57.0",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@vitejs/plugin-rsc": "^0.5.40",
     "@typescript-eslint/parser": "^8.74.0",
+    "@vitejs/plugin-rsc": "^0.5.40",
     "eslint": "10.15.0",
     "nx": "20.8.0",
     "tsx": "4.19.0",

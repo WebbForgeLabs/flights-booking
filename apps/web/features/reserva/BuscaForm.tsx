@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { apiFetch } from '../../lib/api';
 import type { BuscaResult } from './types';
 
@@ -30,6 +30,11 @@ export function BuscaForm() {
   const [destino, setDestino] = useState('GIG');
   const [ida, setIda] = useState(defaultIda);
   const [volta, setVolta] = useState(defaultVolta);
+
+  // why: first POST needs fz_csrf from the API; a GET /health seeds the readable cookie via BFF.
+  useEffect(() => {
+    void apiFetch('/health');
+  }, []);
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
