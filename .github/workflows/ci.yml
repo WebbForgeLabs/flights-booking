@@ -5,7 +5,9 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    # why: branch protection needs check runs on the PR head SHA; pull_request
+    # often does not fire here, and workflow_dispatch does not satisfy required checks.
+    branches: ['**']
 
 permissions:
   contents: read

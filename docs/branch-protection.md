@@ -27,6 +27,10 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   | jq '{checks: .required_status_checks.contexts, strict: .required_status_checks.strict, enforce_admins: .enforce_admins.enabled, force: .allow_force_pushes.enabled}'
 ```
 
+## CI note
+
+Required checks are reported by `.github/workflows/ci.yml` on `push` to any branch (and on `pull_request` / `workflow_dispatch`). Feature-branch pushes are what satisfy protection when opening a PR.
+
 ## Evidence (2026-12-02)
 
 Applied via GitHub API by `skyzito` (admin). GET protection returned 200 with contexts `check` and `web-zephyr`, `strict: true`, `enforce_admins: true`, force push and deletions disabled. Repo merge methods: squash only.
