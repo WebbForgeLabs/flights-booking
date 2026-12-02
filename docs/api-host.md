@@ -30,7 +30,7 @@ The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[..
 | Where | How |
 | --- | --- |
 | **Production / Zephyr preview** | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) → `vars.SERVER_API_URL` (Worker runtime) |
-| **Local** | Root `.env` → `SERVER_API_URL=http://localhost:3022` |
+| **Local / Playwright** | `FZ_SERVER_API_URL_OVERRIDE=http://localhost:3022` (read by [`apps/web/vite.config.ts`](../apps/web/vite.config.ts) to override wrangler `vars` in vite/e2e only) |
 
 **Do not** set this as:
 
