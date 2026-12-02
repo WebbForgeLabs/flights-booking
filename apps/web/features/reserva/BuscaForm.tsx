@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { apiFetch } from '../../lib/api';
+import { FunnelStatus } from './FunnelStatus';
 import type { BuscaResult } from './types';
 
 function ymdLocal(offsetDays: number): string {
@@ -40,17 +41,21 @@ export function BuscaForm() {
     e.preventDefault();
     setErro(null);
     start(async () => {
-      const res = await apiFetch('/buscas', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ origem, destino, ida, volta }),
-      });
-      if (!res.ok) {
-        setErro('Não foi possível buscar voos. Confira origem, destino e datas.');
-        return;
+      try {
+        const res = await apiFetch('/buscas', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ origem, destino, ida, volta }),
+        });
+        if (!res.ok) {
+          setErro('Não foi possível buscar voos. Confira origem, destino e datas.');
+          return;
+        }
+        const data = (await res.json()) as BuscaResult;
+        router.push(`/voos?buscaId=${encodeURIComponent(data.id)}`);
+      } catch {
+        setErro('Não foi possível buscar voos. Tente de novo.');
       }
-      const data = (await res.json()) as BuscaResult;
-      router.push(`/voos?buscaId=${encodeURIComponent(data.id)}`);
     });
   }
 
@@ -78,7 +83,7 @@ export function BuscaForm() {
           <input type="date" value={volta} onChange={(e) => setVolta(e.target.value)} required />
         </label>
       </div>
-      {erro ? <p className="erro">{erro}</p> : null}
+      {erro ? <FunnelStatus kind="error">{erro}</FunnelStatus> : null}
       <button type="submit" disabled={pending}>
         {pending ? 'Buscando…' : 'Buscar'}
       </button>
