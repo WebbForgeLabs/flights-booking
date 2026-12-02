@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { apiFetch } from '../../lib/api';
+import { FunnelStatus } from './FunnelStatus';
 import { formatBRL } from './format';
 import type { Oferta } from './types';
 
@@ -21,13 +23,17 @@ export function CheckoutForm({ selecaoId }: { selecaoId: string }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const res = await apiFetch(`/selecoes/${selecaoId}`);
-      if (!res.ok) {
-        if (!cancelled) setErro('Seleção não encontrada.');
-        return;
+      try {
+        const res = await apiFetch(`/selecoes/${selecaoId}`);
+        if (!res.ok) {
+          if (!cancelled) setErro('Seleção não encontrada.');
+          return;
+        }
+        const json = (await res.json()) as { oferta: Oferta };
+        if (!cancelled) setOferta(json.oferta);
+      } catch {
+        if (!cancelled) setErro('Não foi possível carregar o checkout. Tente de novo.');
       }
-      const json = (await res.json()) as { oferta: Oferta };
-      if (!cancelled) setOferta(json.oferta);
     })();
     return () => {
       cancelled = true;
@@ -38,35 +44,39 @@ export function CheckoutForm({ selecaoId }: { selecaoId: string }) {
     e.preventDefault();
     setErro(null);
     start(async () => {
-      const res = await apiFetch('/reservas', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          selecaoId,
-          viajante: { nome, email },
-          cartao: {
-            numero,
-            mes: Number(mes),
-            ano: Number(ano),
-            cvv,
-          },
-        }),
-      });
-      if (res.status === 402) {
-        setErro('Pagamento recusado. Tente outro cartão.');
-        return;
+      try {
+        const res = await apiFetch('/reservas', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            selecaoId,
+            viajante: { nome, email },
+            cartao: {
+              numero,
+              mes: Number(mes),
+              ano: Number(ano),
+              cvv,
+            },
+          }),
+        });
+        if (res.status === 402) {
+          setErro('Pagamento recusado. Tente outro cartão.');
+          return;
+        }
+        if (!res.ok) {
+          setErro('Não foi possível concluir a reserva. Confira os dados.');
+          return;
+        }
+        const json = (await res.json()) as { reservationId: string };
+        router.push(`/reservas/${json.reservationId}`);
+      } catch {
+        setErro('Não foi possível concluir a reserva. Tente de novo.');
       }
-      if (!res.ok) {
-        setErro('Não foi possível concluir a reserva. Confira os dados.');
-        return;
-      }
-      const json = (await res.json()) as { reservationId: string };
-      router.push(`/reservas/${json.reservationId}`);
     });
   }
 
-  if (!oferta && !erro) return <p className="muted">Carregando checkout…</p>;
-  if (erro && !oferta) return <p className="erro">{erro}</p>;
+  if (!oferta && !erro) return <FunnelStatus kind="loading">Carregando…</FunnelStatus>;
+  if (erro && !oferta) return <FunnelStatus kind="error">{erro}</FunnelStatus>;
 
   return (
     <form className="panel" onSubmit={onSubmit} style={{ display: 'grid', gap: '0.85rem' }}>
@@ -102,10 +112,15 @@ export function CheckoutForm({ selecaoId }: { selecaoId: string }) {
           <input value={cvv} onChange={(e) => setCvv(e.target.value)} required />
         </label>
       </div>
-      {erro ? <p className="erro">{erro}</p> : null}
-      <button type="submit" disabled={pending}>
-        {pending ? 'Processando…' : 'Pagar e reservar'}
-      </button>
+      {erro ? <FunnelStatus kind="error">{erro}</FunnelStatus> : null}
+      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <Link className="btn secondary" href={`/revisao/${selecaoId}`}>
+          Voltar
+        </Link>
+        <button type="submit" disabled={pending}>
+          {pending ? 'Processando…' : 'Pagar e reservar'}
+        </button>
+      </div>
     </form>
   );
 }

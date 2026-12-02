@@ -28,12 +28,14 @@ describe('selecoes (SEL-01..03)', () => {
     });
     expect(sel.statusCode).toBe(200);
     expect(sel.json().id).toBeTruthy();
+    expect(sel.json().buscaId).toBe(busca.id);
     expect(sel.json().oferta.trechos.length).toBe(2);
     expect(sel.json().oferta.precoCentavos).toBe(busca.ofertas[0]!.precoCentavos);
 
     const get = await app.inject({ method: 'GET', url: `/selecoes/${sel.json().id}` });
     expect(get.statusCode).toBe(200);
     expect(get.json().oferta.id).toBe(ofertaId);
+    expect(get.json().buscaId).toBe(busca.id);
     await app.close();
   });
 
