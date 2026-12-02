@@ -132,3 +132,4 @@ flowchart TD
 | **Container Image** | Multi-stage SHA-pinned Alpine, `tini`, `su-exec`, non-root, `/health` DB ping | Single-stage, devDeps included, root user, no DB ping | **Adopt GV**: Hardened multi-stage Dockerfile + DB-ping `/health` |
 | **In-App AI** | Complete OpenRouter closed-tools assistant + proposals + evals | Planned slot (`F-12`), none implemented | **Adopt GV** as optional plug-in module (with LGPD/PII guardrails) |
 | **TLC & Harness** | 16 skills, `tlc-spec-driven` v4.1, grind stuck on legacy `test.sh` | 14 skills, `tlc-spec-driven` v4.1, portable `test-all.sh` grind | **Combine**: All 17 skills + portable `test-all.sh` grind + global & repo harness |
+# probe 1796229423
