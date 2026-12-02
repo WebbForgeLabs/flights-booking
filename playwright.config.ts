@@ -18,10 +18,14 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'npx tsx --env-file=.env --tsconfig tsconfig.base.json apps/api/src/main.ts',
+      // why: CI has no .env (gitignored); MemoryStore works without DATABASE_URL.
+      command: 'npx tsx --tsconfig tsconfig.base.json apps/api/src/main.ts',
       url: `${apiOrigin}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      env: {
+        API_PORT: '3022',
+      },
     },
     {
       command: 'npm run web:dev',
