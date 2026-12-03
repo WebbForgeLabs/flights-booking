@@ -41,6 +41,8 @@ Current production value:
 
 `https://flights-api-production-5dc7be17.up.railway.app`
 
+Worker Assets must run the Worker before static fallback for BFF paths. [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) sets `assets.run_worker_first: true` so `/api/*` is not dropped with Cloudflare error `1003`.
+
 ## Local vs host
 
 - Local without `DATABASE_URL`: MemoryStore (dev/e2e).
