@@ -6,5 +6,9 @@
   // why: BFF reads process.env.SERVER_API_URL on the Worker; not Zephyr ZE_PUBLIC_* / GitHub secrets.
   "vars": {
     "SERVER_API_URL": "https://flights-api-production-5dc7be17.up.railway.app"
+  },
+  // why: CF Assets can bypass the Worker for /api and return 1003; force Worker-first for all paths.
+  "assets": {
+    "run_worker_first": true
   }
 }
