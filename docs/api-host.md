@@ -25,7 +25,7 @@ Railway injects `PORT`. Do not hard-code a public port in the process.
 
 ## Web BFF (Zephyr → Railway)
 
-The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`. With `assets.run_worker_first: true`, `/api/*` reaches the Worker on Zephyr (a `/bff` rename hit CF `1003` and was reverted).
+The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`. With `assets.run_worker_first: true`, `/api/*` is intended to reach the Worker on Zephyr (a `/bff` rename hit CF `1003` and was reverted).
 
 | Where | How |
 | --- | --- |
@@ -73,5 +73,10 @@ Optional: open the preview, search GRU→GIG, confirm offers load.
 - Public origin: `https://flights-api-production-5dc7be17.up.railway.app`
 - Smoke API: `curl -fsS …/health` → `{"ok":true,"store":"postgres"}` (also `/health/ready`).
 - Deployment: `0bd8c0f9-5f8d-4b73-92b5-e50b4eeac880` SUCCESS.
-- Worker wiring: `SERVER_API_URL` in `apps/web/wrangler.jsonc` `vars` (PR that lands this doc update).
-- Zephyr BFF smoke: filled after preview deploy of that PR.
+- Worker wiring: `SERVER_API_URL` in `apps/web/wrangler.jsonc` `vars` + `assets.run_worker_first: true` (#8–#10).
+- Zephyr BFF smoke: **FAIL / BLOCKED** on preview
+  `https://di-go-bolina-127-flights-zephyr-flights-booking-w-b522f4e00-ze.zephyrcloud.app`
+  - `GET /` → 200 (HTML ok)
+  - `GET /api/health` → **403** Cloudflare `error code: 1003` (curl and in-page `fetch`)
+  - Railway direct `/health` → `{"ok":true,"store":"postgres"}`
+  - Conclusion: wrangler vars + BFF under `/api` are correct in repo; Zephyr/CF Assets still do not invoke the Worker for `/api/*` on this preview host. Needs Zephyr/CF routing fix outside this app’s URL wiring.
