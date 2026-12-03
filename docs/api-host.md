@@ -25,7 +25,7 @@ Railway injects `PORT`. Do not hard-code a public port in the process.
 
 ## Web BFF (Zephyr → Railway)
 
-The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`.
+The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`. With `assets.run_worker_first: true`, `/api/*` reaches the Worker on Zephyr (a `/bff` rename hit CF `1003` and was reverted).
 
 | Where | How |
 | --- | --- |
@@ -41,7 +41,7 @@ Current production value:
 
 `https://flights-api-production-5dc7be17.up.railway.app`
 
-Worker Assets must run the Worker before static fallback for BFF paths. [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) sets `assets.run_worker_first: true` so `/api/*` is not dropped with Cloudflare error `1003`.
+BFF path is `/api` (App Router under `apps/web/app/api`). Keep `assets.run_worker_first: true` in wrangler so Assets do not bypass the Worker for those routes.
 
 ## Local vs host
 
