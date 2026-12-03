@@ -120,18 +120,19 @@ export async function invokeApi(
 export type BuscaFormState = { error: string } | null;
 
 /** why: native form POST works before client hydration (e2e + Zephyr). */
+function formField(formData: FormData, name: string): string {
+  const raw = formData.get(name) ?? formData.get(`_1_${name}`);
+  return String(raw ?? '');
+}
+
 export async function criarBuscaAction(
   _prev: BuscaFormState,
   formData: FormData
 ): Promise<BuscaFormState> {
-  const origem = String(formData.get('origem') ?? '')
-    .trim()
-    .toUpperCase();
-  const destino = String(formData.get('destino') ?? '')
-    .trim()
-    .toUpperCase();
-  const ida = String(formData.get('ida') ?? '');
-  const volta = String(formData.get('volta') ?? '');
+  const origem = formField(formData, 'origem').trim().toUpperCase();
+  const destino = formField(formData, 'destino').trim().toUpperCase();
+  const ida = formField(formData, 'ida');
+  const volta = formField(formData, 'volta');
   const res = await invokeApi('/buscas', {
     method: 'POST',
     body: JSON.stringify({ origem, destino, ida, volta }),

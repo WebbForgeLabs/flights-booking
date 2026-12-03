@@ -2,13 +2,17 @@ export const ALLOWED_ROOTS = new Set(['health', 'buscas', 'selecoes', 'reservas'
 export const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export const NO_BODY_STATUSES = new Set([204, 205, 304]);
 
+function readServerApiUrl(): string {
+  const override = process.env.FZ_SERVER_API_URL_OVERRIDE?.trim();
+  if (override) return override;
+  const fromProcess = process.env.SERVER_API_URL?.trim();
+  if (fromProcess) return fromProcess;
+  // why: Zephyr Workers may omit wrangler vars from process.env; fall back to production API.
+  return 'https://flights-api-production-5dc7be17.up.railway.app';
+}
+
 export function upstreamBase(): URL {
-  const raw = (
-    process.env.FZ_SERVER_API_URL_OVERRIDE ??
-    process.env.SERVER_API_URL ??
-    'http://localhost:3022'
-  ).replace(/\/+$/, '');
-  return new URL(raw);
+  return new URL(readServerApiUrl().replace(/\/+$/, ''));
 }
 
 /** invariant: only health|buscas|selecoes|reservas; reject traversal. */
