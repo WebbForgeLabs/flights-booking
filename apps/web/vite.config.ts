@@ -10,7 +10,17 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 export default defineConfig({
   plugins: [
     vinext(),
-    cloudflare({ viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] } }),
+    cloudflare({
+      viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
+      // why: wrangler.jsonc bakes Railway SERVER_API_URL; local/e2e must hit localhost API.
+      config: (cfg) => {
+        const override = process.env.FZ_SERVER_API_URL_OVERRIDE?.trim();
+        if (override) {
+          cfg.vars = { ...cfg.vars, SERVER_API_URL: override };
+        }
+        return cfg;
+      },
+    }),
     withZephyr(),
   ],
   resolve: {

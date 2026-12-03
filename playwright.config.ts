@@ -34,6 +34,8 @@ export default defineConfig({
       timeout: 180_000,
       env: {
         PORT: '3021',
+        // why: wrangler.jsonc vars set production SERVER_API_URL; override for local API.
+        FZ_SERVER_API_URL_OVERRIDE: apiOrigin,
         SERVER_API_URL: apiOrigin,
       },
     },

@@ -17,33 +17,59 @@ Operational notes for hosting `apps/api` outside Zephyr ([ADR-0003](adr/0003-web
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference) |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference) — here: dedicated DB `flights_zephyr` |
 | `TRUST_PROXY` | `1` |
 | `DUFFEL_API_TOKEN` | optional test token |
 
 Railway injects `PORT`. Do not hard-code a public port in the process.
 
-## Web BFF (Zephyr)
+## Web BFF (Zephyr → Railway)
 
-Set `SERVER_API_URL` on the Zephyr web build/runtime to the public API origin (no trailing slash), e.g. `https://<api>.up.railway.app`. The BFF in `apps/web/app/api/[...path]/route.ts` proxies only allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`). Browser traffic stays same-origin on the web; no browser CORS to the API is required.
+The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`.
+
+| Where | How |
+| --- | --- |
+| **Production / Zephyr preview** | [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) → `vars.SERVER_API_URL` (Worker runtime) |
+| **Local / Playwright** | `FZ_SERVER_API_URL_OVERRIDE=http://localhost:3022` (read by [`apps/web/vite.config.ts`](../apps/web/vite.config.ts) to override wrangler `vars` in vite/e2e only) |
+
+**Do not** set this as:
+
+- a GitHub Actions secret (repo secret `ZEPHYR_CI_TOKEN` is only for Zephyr deploy auth), or
+- a Zephyr dashboard `ZE_PUBLIC_*` override (the BFF does not read that prefix).
+
+Current production value:
+
+`https://flights-api-production-5dc7be17.up.railway.app`
 
 ## Local vs host
 
 - Local without `DATABASE_URL`: MemoryStore (dev/e2e).
 - Host: always Postgres + migrate on deploy.
 
-## Smoke
+## Smoke checklist
+
+API direct:
 
 ```bash
-curl -fsS "$SERVER_API_URL/health"
+curl -fsS https://flights-api-production-5dc7be17.up.railway.app/health
 # expect: {"ok":true,"store":"postgres"}
 ```
+
+Via Zephyr preview (BFF):
+
+```bash
+curl -fsS "https://<zephyr-preview-host>/api/health"
+# expect: {"ok":true,"store":"postgres"}
+```
+
+Optional: open the preview, search GRU→GIG, confirm offers load.
 
 ## Evidence (2026-12-02)
 
 - Project: `precious-balance` (Railway free/trial — new project blocked by plan limits).
 - Service: `flights-api` (isolated DB `flights_zephyr` on shared Postgres volume).
 - Public origin: `https://flights-api-production-5dc7be17.up.railway.app`
-- Smoke: `curl -fsS …/health` → `{"ok":true,"store":"postgres"}` (also `/health/ready`).
+- Smoke API: `curl -fsS …/health` → `{"ok":true,"store":"postgres"}` (also `/health/ready`).
 - Deployment: `0bd8c0f9-5f8d-4b73-92b5-e50b4eeac880` SUCCESS.
-- Zephyr BFF: set `SERVER_API_URL=https://flights-api-production-5dc7be17.up.railway.app` on the web runtime when wiring production.
+- Worker wiring: `SERVER_API_URL` in `apps/web/wrangler.jsonc` `vars` (PR that lands this doc update).
+- Zephyr BFF smoke: filled after preview deploy of that PR.

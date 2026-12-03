@@ -2,5 +2,9 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "flights-zephyr-web",
   "compatibility_date": "2026-11-01",
-  "main": "vinext/server/app-router-entry"
+  "main": "vinext/server/app-router-entry",
+  // why: BFF reads process.env.SERVER_API_URL on the Worker; not Zephyr ZE_PUBLIC_* / GitHub secrets.
+  "vars": {
+    "SERVER_API_URL": "https://flights-api-production-5dc7be17.up.railway.app"
+  }
 }
