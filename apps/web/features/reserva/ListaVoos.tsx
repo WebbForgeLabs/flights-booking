@@ -1,30 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
-import { apiFetch } from '../../lib/api';
+import { useActionState, useEffect, useState } from 'react';
+import { criarSelecaoAction, invokeApi, type SelecaoFormState } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
 import { OfertaCard } from './OfertaCard';
 import type { BuscaResult } from './types';
 
 export function ListaVoos({ buscaId }: { buscaId: string }) {
-  const router = useRouter();
   const [data, setData] = useState<BuscaResult | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [state, formAction, pending] = useActionState<SelecaoFormState, FormData>(
+    criarSelecaoAction,
+    null
+  );
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await apiFetch(`/buscas/${buscaId}`);
+        const res = await invokeApi(`/buscas/${buscaId}`);
         if (!res.ok) {
           if (!cancelled) setErro('Busca não encontrada.');
           return;
         }
-        const json = (await res.json()) as BuscaResult;
-        if (!cancelled) setData(json);
+        if (!cancelled) setData(res.json as BuscaResult);
       } catch {
         if (!cancelled) setErro('Não foi possível carregar as ofertas. Tente de novo.');
       }
@@ -33,27 +33,6 @@ export function ListaVoos({ buscaId }: { buscaId: string }) {
       cancelled = true;
     };
   }, [buscaId]);
-
-  function escolher(ofertaId: string) {
-    setErro(null);
-    start(async () => {
-      try {
-        const res = await apiFetch('/selecoes', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ofertaId }),
-        });
-        if (!res.ok) {
-          setErro('Não foi possível selecionar esta oferta.');
-          return;
-        }
-        const json = (await res.json()) as { id: string };
-        router.push(`/revisao/${json.id}`);
-      } catch {
-        setErro('Não foi possível selecionar esta oferta. Tente de novo.');
-      }
-    });
-  }
 
   if (erro && !data) return <FunnelStatus kind="error">{erro}</FunnelStatus>;
   if (!data) return <FunnelStatus kind="loading">Carregando…</FunnelStatus>;
@@ -69,16 +48,21 @@ export function ListaVoos({ buscaId }: { buscaId: string }) {
       {data.fonte === 'catalogo' ? (
         <p className="aviso">Resultados demonstrativos do catálogo local.</p>
       ) : null}
-      {erro ? <FunnelStatus kind="error">{erro}</FunnelStatus> : null}
+      {state?.error || erro ? (
+        <FunnelStatus kind="error">{state?.error ?? erro}</FunnelStatus>
+      ) : null}
       {pending ? <FunnelStatus kind="loading">Selecionando oferta…</FunnelStatus> : null}
       {data.ofertas.map((o) => (
         <OfertaCard
           key={o.id}
           oferta={o}
           action={
-            <button type="button" disabled={pending} onClick={() => escolher(o.id)}>
-              Escolher
-            </button>
+            <form action={formAction}>
+              <input type="hidden" name="ofertaId" value={o.id} />
+              <button type="submit" disabled={pending}>
+                Escolher
+              </button>
+            </form>
           }
         />
       ))}

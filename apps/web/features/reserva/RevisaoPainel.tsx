@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../../lib/api';
+import { invokeApi } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
 import { OfertaCard } from './OfertaCard';
 import type { Oferta } from './types';
@@ -21,13 +21,12 @@ export function RevisaoPainel({ selecaoId }: { selecaoId: string }) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await apiFetch(`/selecoes/${selecaoId}`);
+        const res = await invokeApi(`/selecoes/${selecaoId}`);
         if (!res.ok) {
           if (!cancelled) setErro('Seleção não encontrada.');
           return;
         }
-        const json = (await res.json()) as SelecaoView;
-        if (!cancelled) setData(json);
+        if (!cancelled) setData(res.json as SelecaoView);
       } catch {
         if (!cancelled) setErro('Não foi possível carregar a revisão. Tente de novo.');
       }

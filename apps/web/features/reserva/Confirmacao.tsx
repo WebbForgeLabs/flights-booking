@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../../lib/api';
+import { invokeApi } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
 import { formatBRL } from './format';
 import { OfertaCard } from './OfertaCard';
@@ -23,13 +23,12 @@ export function Confirmacao({ reservationId }: { reservationId: string }) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await apiFetch(`/reservas/${reservationId}`);
+        const res = await invokeApi(`/reservas/${reservationId}`);
         if (!res.ok) {
           if (!cancelled) setErro('Reserva não encontrada.');
           return;
         }
-        const json = (await res.json()) as ReservaView;
-        if (!cancelled) setData(json);
+        if (!cancelled) setData(res.json as ReservaView);
       } catch {
         if (!cancelled) setErro('Não foi possível carregar a confirmação. Tente de novo.');
       }
