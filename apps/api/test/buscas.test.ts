@@ -59,4 +59,30 @@ describe('buscas routes', () => {
     expect(res.json()).toEqual({ error: 'invalid_body' });
     await app.close();
   });
+
+  it('allows two identical GRU→GIG searches with distinct oferta ids', async () => {
+    const { now, ida, volta } = futureDates();
+    const app = await buildApp({ now, flights: new CatalogoProvider() });
+    const payload = { origem: 'GRU', destino: 'GIG', ida, volta };
+    const first = await app.inject({
+      method: 'POST',
+      url: '/buscas',
+      headers: csrfHeaders(),
+      payload,
+    });
+    const second = await app.inject({
+      method: 'POST',
+      url: '/buscas',
+      headers: csrfHeaders(),
+      payload,
+    });
+    expect(first.statusCode).toBe(200);
+    expect(second.statusCode).toBe(200);
+    const a = first.json() as { id: string; ofertas: Array<{ id: string }> };
+    const b = second.json() as { id: string; ofertas: Array<{ id: string }> };
+    expect(a.id).not.toBe(b.id);
+    const ids = [...a.ofertas.map((o) => o.id), ...b.ofertas.map((o) => o.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    await app.close();
+  });
 });
