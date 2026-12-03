@@ -23,9 +23,15 @@ Operational notes for hosting `apps/api` outside Zephyr ([ADR-0003](adr/0003-web
 
 Railway injects `PORT`. Do not hard-code a public port in the process.
 
-## Web BFF (Zephyr → Railway)
+## Web → Railway (Zephyr)
 
-The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`. With `assets.run_worker_first: true`, `/api/*` reaches the Worker on Zephyr (a `/bff` rename hit CF `1003` and was reverted).
+Zephyr/Cloudflare returns **1003** for App Router **Route Handlers** under `/api/*` (and `/bff/*`). The production path is **Server Actions** on the page Worker:
+
+1. Browser → Server Action POST to the document URL (Worker already serves pages).
+2. Action → Railway via `SERVER_API_URL` ([`apps/web/features/reserva/api-actions.ts`](../apps/web/features/reserva/api-actions.ts) → shared [`apps/web/lib/proxy-api.ts`](../apps/web/lib/proxy-api.ts)).
+3. Allowlisted roots only: `health`, `buscas`, `selecoes`, `reservas`. CSRF cookie `fz_csrf` is seeded and forwarded for unsafe methods.
+
+[`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts) remains for local/unit SEG tests; it is **not** the Zephyr browser path.
 
 | Where | How |
 | --- | --- |
@@ -41,8 +47,6 @@ Current production value:
 
 `https://flights-api-production-5dc7be17.up.railway.app`
 
-BFF path is `/api` (App Router under `apps/web/app/api`). Keep `assets.run_worker_first: true` in wrangler so Assets do not bypass the Worker for those routes.
-
 ## Local vs host
 
 - Local without `DATABASE_URL`: MemoryStore (dev/e2e).
@@ -57,14 +61,11 @@ curl -fsS https://flights-api-production-5dc7be17.up.railway.app/health
 # expect: {"ok":true,"store":"postgres"}
 ```
 
-Via Zephyr preview (BFF):
+Via Zephyr preview:
 
-```bash
-curl -fsS "https://<zephyr-preview-host>/api/health"
-# expect: {"ok":true,"store":"postgres"}
-```
-
-Optional: open the preview, search GRU→GIG, confirm offers load.
+- Do **not** expect `GET /api/health` to work (CF 1003 on Route Handlers).
+- Open the preview, search GRU→GIG; Network should show a Next Server Action POST to `/` (or the current page), not `/api/buscas`.
+- Railway direct `/health` remains the store check.
 
 ## Evidence (2026-12-02)
 
@@ -73,5 +74,7 @@ Optional: open the preview, search GRU→GIG, confirm offers load.
 - Public origin: `https://flights-api-production-5dc7be17.up.railway.app`
 - Smoke API: `curl -fsS …/health` → `{"ok":true,"store":"postgres"}` (also `/health/ready`).
 - Deployment: `0bd8c0f9-5f8d-4b73-92b5-e50b4eeac880` SUCCESS.
-- Worker wiring: `SERVER_API_URL` in `apps/web/wrangler.jsonc` `vars` (PR that lands this doc update).
-- Zephyr BFF smoke: filled after preview deploy of that PR.
+- Worker wiring: `SERVER_API_URL` in `apps/web/wrangler.jsonc` `vars` + `assets.run_worker_first: true` (#8–#10).
+- Zephyr `/api` Route Handlers: **BLOCKED** by CF 1003 on preview (documented above).
+- Mitigation: Server Actions (`invokeApi`) call Railway from the page Worker — bypasses `/api/*` edge routing.
+- Railway direct `/health` → `{"ok":true,"store":"postgres"}`.

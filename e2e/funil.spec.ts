@@ -3,12 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 async function buscarGruGig(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Busca de voos' })).toBeVisible();
-  await page.waitForResponse(
-    (res) => res.url().includes('/api/health') && res.ok(),
-    { timeout: 30_000 }
-  );
   await page.getByLabel('Origem (IATA)').fill('GRU');
   await page.getByLabel('Destino (IATA)').fill('GIG');
+  // why: Zephyr blocks /api Route Handlers; CSRF is seeded inside invokeApi on first POST.
   await page.getByRole('button', { name: 'Buscar' }).click();
   await expect(page.getByRole('heading', { name: 'Ofertas' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Resultados demonstrativos')).toBeVisible();

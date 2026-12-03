@@ -1,18 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  ALLOWED_ROOTS,
+  NO_BODY_STATUSES,
+  UNSAFE_METHODS,
+  fetchUpstream,
+  readSetCookies,
+  rewriteSetCookie,
+} from '../../../lib/proxy-api';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const ALLOWED_ROOTS = new Set(['health', 'buscas', 'selecoes', 'reservas']);
-const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const NO_BODY_STATUSES = new Set([204, 205, 304]);
-
 type RouteContext = { params: Promise<{ path: string[] }> };
-
-function upstreamBase(): URL {
-  const raw = (process.env.SERVER_API_URL ?? 'http://localhost:3022').replace(/\/+$/, '');
-  return new URL(raw);
-}
 
 function resolveRequestOrigin(req: NextRequest): { proto: string; origin: string } {
   const proto = (req.headers.get('x-forwarded-proto') ?? req.nextUrl.protocol.replace(/:$/, ''))
@@ -36,23 +35,6 @@ function originHeaderMatches(raw: string | null, expectedOrigin: string): boolea
   }
 }
 
-function readSetCookies(headers: Headers): string[] {
-  const withHelper = headers as Headers & { getSetCookie?: () => string[] };
-  if (typeof withHelper.getSetCookie === 'function') {
-    return withHelper.getSetCookie();
-  }
-  const single = headers.get('set-cookie');
-  return single ? [single] : [];
-}
-
-function rewriteSetCookie(raw: string, isHttps: boolean): string {
-  let out = raw.replace(/;\s*domain=[^;]+/gi, '');
-  if (!isHttps) {
-    out = out.replace(/;\s*secure/gi, '');
-  }
-  return out;
-}
-
 async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse> {
   const { path } = await ctx.params;
   const segments = Array.isArray(path) ? path : [];
@@ -63,14 +45,6 @@ async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse>
     if (!seg || seg === '.' || seg === '..' || /[\\/\0]/.test(seg)) {
       return NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
-  }
-
-  const base = upstreamBase();
-  const encodedPath = segments.map((s) => encodeURIComponent(s)).join('/');
-  const basePath = base.pathname.replace(/\/+$/, '');
-  const target = new URL(`${base.origin}${basePath}/${encodedPath}${req.nextUrl.search}`);
-  if (target.origin !== base.origin) {
-    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const method = req.method.toUpperCase();
@@ -106,16 +80,19 @@ async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse>
     if (buf.byteLength > 0) body = buf;
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(target, {
-      method,
-      headers: forwardHeaders,
-      body,
-      redirect: 'manual',
-    });
-  } catch {
-    return NextResponse.json({ error: 'network_error' }, { status: 502 });
+  const upstream = await fetchUpstream({
+    segments,
+    search: req.nextUrl.search,
+    method,
+    headers: forwardHeaders,
+    body,
+  });
+  if (!upstream.ok) {
+    const status = upstream.error === 'network_error' ? 502 : 404;
+    return NextResponse.json(
+      { error: upstream.error === 'network_error' ? 'network_error' : 'not_found' },
+      { status }
+    );
   }
 
   const resHeaders = new Headers();
@@ -128,7 +105,7 @@ async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse>
     resHeaders.append('set-cookie', rewriteSetCookie(cookie, isHttps));
   }
 
-  if (NO_BODY_STATUSES.has(upstream.status)) {
+  if (NO_BODY_STATUSES.has(upstream.status) || upstream.body === null) {
     return new NextResponse(null, { status: upstream.status, headers: resHeaders });
   }
   return new NextResponse(upstream.body, { status: upstream.status, headers: resHeaders });
