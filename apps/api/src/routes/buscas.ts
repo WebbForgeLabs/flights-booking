@@ -17,6 +17,7 @@ export async function buscasRoutes(app: FastifyInstance, deps: AppDeps): Promise
     if (motivo) return reply.code(400).send({ error: 'invalid_body' });
 
     const result = await deps.flights.buscar(body);
+    // why: catalog/duffel offer ids are not globally unique; ofertas.id is a PK.
     const busca = await deps.store.createBusca({
       id: randomUUID(),
       origem: body.origem,
@@ -25,7 +26,7 @@ export async function buscasRoutes(app: FastifyInstance, deps: AppDeps): Promise
       volta: body.volta,
       fonte: result.fonte,
       ofertas: result.ofertas.map((o) => ({
-        id: o.id,
+        id: randomUUID(),
         precoCentavos: o.precoCentavos,
         trechos: o.trechos,
       })),
