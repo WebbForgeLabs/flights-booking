@@ -20,7 +20,8 @@ function apiBase(): string {
   if (typeof window === 'undefined') {
     return (process.env.SERVER_API_URL ?? 'http://localhost:3022').replace(/\/+$/, '');
   }
-  return '/api';
+  // why: Zephyr/CF Assets returns 1003 for /api/* on preview hosts; BFF lives under /bff.
+  return '/bff';
 }
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

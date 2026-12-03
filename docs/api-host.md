@@ -25,7 +25,7 @@ Railway injects `PORT`. Do not hard-code a public port in the process.
 
 ## Web BFF (Zephyr → Railway)
 
-The browser calls same-origin `/api/...`. The Worker BFF ([`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`.
+The browser calls same-origin `/bff/...` (not `/api/...` — Zephyr/CF Assets returns `1003` for `/api/*` on preview hosts). The Worker BFF ([`apps/web/app/bff/[...path]/route.ts`](../apps/web/app/bff/[...path]/route.ts)) proxies allowlisted roots (`health`, `buscas`, `selecoes`, `reservas`) to the API using `process.env.SERVER_API_URL`.
 
 | Where | How |
 | --- | --- |
@@ -41,7 +41,7 @@ Current production value:
 
 `https://flights-api-production-5dc7be17.up.railway.app`
 
-Worker Assets must run the Worker before static fallback for BFF paths. [`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) sets `assets.run_worker_first: true` so `/api/*` is not dropped with Cloudflare error `1003`.
+BFF path is `/bff` (App Router under `apps/web/app/bff`). Zephyr preview returned Cloudflare `1003` for `/api/*` even with `assets.run_worker_first`; renaming avoids that Assets fallthrough.
 
 ## Local vs host
 
@@ -60,7 +60,7 @@ curl -fsS https://flights-api-production-5dc7be17.up.railway.app/health
 Via Zephyr preview (BFF):
 
 ```bash
-curl -fsS "https://<zephyr-preview-host>/api/health"
+curl -fsS "https://<zephyr-preview-host>/bff/health"
 # expect: {"ok":true,"store":"postgres"}
 ```
 

@@ -4,7 +4,7 @@ async function buscarGruGig(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Busca de voos' })).toBeVisible();
   await page.waitForResponse(
-    (res) => res.url().includes('/api/health') && res.ok(),
+    (res) => res.url().includes('/bff/health') && res.ok(),
     { timeout: 30_000 }
   );
   await page.getByLabel('Origem (IATA)').fill('GRU');

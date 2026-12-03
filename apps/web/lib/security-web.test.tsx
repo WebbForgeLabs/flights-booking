@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { middleware } from '../middleware';
 import { buildSecurityHeaders } from './security-headers';
-import { GET as proxyGet, POST as proxyPost } from '../app/api/[...path]/route';
+import { GET as proxyGet, POST as proxyPost } from '../app/bff/[...path]/route';
 
 describe('web security — CSP nonce middleware (SEG-05)', () => {
   const prevEnv = process.env.NODE_ENV;
@@ -36,7 +36,7 @@ describe('web security — CSP nonce middleware (SEG-05)', () => {
   });
 });
 
-describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
+describe('web security — BFF /bff/[...path] (SEG-02, SEG-03)', () => {
   const prevFetch = globalThis.fetch;
 
   afterEach(() => {
@@ -45,19 +45,19 @@ describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
 
   it('blocks disallowed roots, path traversal, and cross-origin POST', async () => {
     const unlisted = await proxyGet(
-      new NextRequest('https://app.example.com/api/internal/metrics'),
+      new NextRequest('https://app.example.com/bff/internal/metrics'),
       { params: Promise.resolve({ path: ['internal', 'metrics'] }) }
     );
     expect(unlisted.status).toBe(404);
 
     const traversal = await proxyGet(
-      new NextRequest('https://app.example.com/api/buscas/..'),
+      new NextRequest('https://app.example.com/bff/buscas/..'),
       { params: Promise.resolve({ path: ['buscas', '..'] }) }
     );
     expect(traversal.status).toBe(404);
 
     const badOrigin = await proxyPost(
-      new NextRequest('https://app.example.com/api/buscas', {
+      new NextRequest('https://app.example.com/bff/buscas', {
         method: 'POST',
         headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
         body: '{}',
@@ -79,7 +79,7 @@ describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
     }) as typeof fetch;
 
     const res = await proxyPost(
-      new NextRequest('https://app.example.com/api/buscas', {
+      new NextRequest('https://app.example.com/bff/buscas', {
         method: 'POST',
         headers: {
           origin: 'https://app.example.com',
