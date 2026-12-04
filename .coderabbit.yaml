@@ -1,5 +1,8 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # CodeRabbit schema V2 (no `version`). Reference: docs/adr/0004 and AGENTS.md.
 language: en-US
+chat:
+  auto_reply: true
 reviews:
   profile: assertive
   poem: false
@@ -38,6 +41,14 @@ reviews:
       instructions: |
         No fs, no pg, no fastify. The web app runs as a Worker (vinext + Cloudflare, ADR-0003).
         Browser calls Server Actions that proxy to Railway via SERVER_API_URL; /api Route Handlers are for local SEG only.
+    - path: "e2e/**"
+      instructions: |
+        English UI labels and routes only (/flights, /review, /checkout, /reservations; searchId query).
+        No Portuguese paths or field names. Assertions must match current funnel copy.
+    - path: ".specs/**"
+      instructions: |
+        Living specs are English. Criterion IDs BUSCA/SEL/PAG/SEG/UI are stable historical prefixes.
+        HTTP paths and wire fields in specs must stay English (ADR-0007).
     - path: "docs/adr/**"
       instructions: |
         Do not change the technical decision of an accepted ADR. To change a decision, add a new ADR that supersedes it.
@@ -46,7 +57,7 @@ reviews:
     - path: ".github/workflows/**"
       instructions: |
         Actions pinned by 40-character SHA. Minimal permissions (contents: read).
-        ZE_CI_TOKEN must never be available to a job on a PR from a fork.
+        GitHub secret ZEPHYR_CI_TOKEN maps to job env ZE_CI_TOKEN; never expose it to a job on a PR from a fork.
   tools:
     eslint:
       enabled: true
