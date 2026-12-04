@@ -1,6 +1,6 @@
 # API host (Railway)
 
-Operational notes for hosting `apps/api` outside Zephyr ([ADR-0003](adr/0003-web-em-zephyr-via-vinext.md)).
+Operational notes for hosting `apps/api` outside Zephyr ([ADR-0003](adr/0003-web-on-zephyr-via-vinext.md)).
 
 ## Stack
 
@@ -28,8 +28,8 @@ Railway injects `PORT`. Do not hard-code a public port in the process.
 Zephyr/Cloudflare returns **1003** for App Router **Route Handlers** under `/api/*` (and `/bff/*`). The production path is **Server Actions** on the page Worker:
 
 1. Browser → Server Action POST to the document URL (Worker already serves pages).
-2. Action → Railway via `SERVER_API_URL` ([`apps/web/features/reserva/api-actions.ts`](../apps/web/features/reserva/api-actions.ts) → shared [`apps/web/lib/proxy-api.ts`](../apps/web/lib/proxy-api.ts)).
-3. Allowlisted roots only: `health`, `buscas`, `selecoes`, `reservas`. CSRF cookie `fz_csrf` is seeded and forwarded for unsafe methods.
+2. Action → Railway via `SERVER_API_URL` ([`apps/web/features/booking/api-actions.ts`](../apps/web/features/booking/api-actions.ts) → shared [`apps/web/lib/proxy-api.ts`](../apps/web/lib/proxy-api.ts)).
+3. Allowlisted roots only: `health`, `searches`, `selections`, `reservations`. CSRF cookie `fz_csrf` is seeded and forwarded for unsafe methods.
 
 [`apps/web/app/api/[...path]/route.ts`](../apps/web/app/api/[...path]/route.ts) remains for local/unit SEG tests; it is **not** the Zephyr browser path.
 
@@ -64,7 +64,7 @@ curl -fsS https://flights-api-production-5dc7be17.up.railway.app/health
 Via Zephyr preview:
 
 - Do **not** expect `GET /api/health` to work (CF 1003 on Route Handlers).
-- Open the preview, search GRU→GIG; Network should show a Next Server Action POST to `/` (or the current page), not `/api/buscas`.
+- Open the preview, search GRU→GIG; Network should show a Next Server Action POST to `/` (or the current page), not `/api/searches`.
 - Railway direct `/health` remains the store check.
 
 ## Evidence (2026-12-02)

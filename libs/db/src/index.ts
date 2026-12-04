@@ -3,12 +3,12 @@ export { MemoryStore } from './memory-store.js';
 export { PgStore } from './pg-store.js';
 export { runMigrations } from './migrate.js';
 export type {
-  BuscaRecord,
-  FonteVoos,
-  NovaBuscaInput,
-  NovaReservaInput,
-  OfertaRecord,
-  ReservaRecord,
-  SelecaoRecord,
-  TrechoRecord,
+  FlightSource,
+  NewReservationInput,
+  NewSearchInput,
+  OfferRecord,
+  ReservationRecord,
+  SearchRecord,
+  SelectionRecord,
+  SegmentRecord,
 } from './types.js';

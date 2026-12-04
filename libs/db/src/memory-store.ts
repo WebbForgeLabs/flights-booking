@@ -1,107 +1,107 @@
 import { randomUUID } from 'node:crypto';
 import type { Store } from './store.js';
 import type {
-  BuscaRecord,
-  NovaBuscaInput,
-  NovaReservaInput,
-  OfertaRecord,
-  ReservaRecord,
-  SelecaoRecord,
-  TrechoRecord,
+  NewReservationInput,
+  NewSearchInput,
+  OfferRecord,
+  ReservationRecord,
+  SearchRecord,
+  SelectionRecord,
+  SegmentRecord,
 } from './types.js';
 
 export class MemoryStore implements Store {
-  private buscas = new Map<string, BuscaRecord>();
-  private ofertas = new Map<string, OfertaRecord>();
-  private selecoes = new Map<string, SelecaoRecord>();
-  private reservas = new Map<string, ReservaRecord>();
+  private searches = new Map<string, SearchRecord>();
+  private offers = new Map<string, OfferRecord>();
+  private selections = new Map<string, SelectionRecord>();
+  private reservations = new Map<string, ReservationRecord>();
 
   async ping(): Promise<boolean> {
     return true;
   }
 
-  async createBusca(input: NovaBuscaInput): Promise<BuscaRecord> {
-    const ofertas: OfertaRecord[] = input.ofertas.map((o) => {
-      const trechos: TrechoRecord[] = o.trechos.map((t) => ({
+  async createSearch(input: NewSearchInput): Promise<SearchRecord> {
+    const offers: OfferRecord[] = input.offers.map((o) => {
+      const segments: SegmentRecord[] = o.segments.map((t) => ({
         id: t.id ?? randomUUID(),
-        sentido: t.sentido,
-        origem: t.origem,
-        destino: t.destino,
-        data: t.data,
-        partida: t.partida,
-        chegada: t.chegada,
-        duracaoMin: t.duracaoMin,
-        companhia: t.companhia,
-        paradas: t.paradas,
+        direction: t.direction,
+        origin: t.origin,
+        destination: t.destination,
+        date: t.date,
+        departure: t.departure,
+        arrival: t.arrival,
+        durationMin: t.durationMin,
+        airline: t.airline,
+        stops: t.stops,
       }));
-      const oferta: OfertaRecord = {
+      const offer: OfferRecord = {
         id: o.id,
-        buscaId: input.id,
-        precoCentavos: o.precoCentavos,
-        moeda: 'BRL',
-        trechos,
+        searchId: input.id,
+        priceCents: o.priceCents,
+        currency: 'BRL',
+        segments,
       };
-      this.ofertas.set(oferta.id, oferta);
-      return oferta;
+      this.offers.set(offer.id, offer);
+      return offer;
     });
-    const busca: BuscaRecord = {
+    const search: SearchRecord = {
       id: input.id,
-      origem: input.origem,
-      destino: input.destino,
-      ida: input.ida,
-      volta: input.volta,
-      fonte: input.fonte,
+      origin: input.origin,
+      destination: input.destination,
+      departureDate: input.departureDate,
+      returnDate: input.returnDate,
+      source: input.source,
       createdAt: new Date(),
-      ofertas,
+      offers,
     };
-    this.buscas.set(busca.id, busca);
-    return structuredClone(busca);
+    this.searches.set(search.id, search);
+    return structuredClone(search);
   }
 
-  async getBusca(id: string): Promise<BuscaRecord | null> {
-    const b = this.buscas.get(id);
+  async getSearch(id: string): Promise<SearchRecord | null> {
+    const b = this.searches.get(id);
     return b ? structuredClone(b) : null;
   }
 
-  async getOferta(id: string): Promise<OfertaRecord | null> {
-    const o = this.ofertas.get(id);
+  async getOffer(id: string): Promise<OfferRecord | null> {
+    const o = this.offers.get(id);
     return o ? structuredClone(o) : null;
   }
 
-  async createSelecao(id: string, ofertaId: string): Promise<SelecaoRecord | null> {
-    const oferta = this.ofertas.get(ofertaId);
-    if (!oferta) return null;
-    const selecao: SelecaoRecord = {
+  async createSelection(id: string, offerId: string): Promise<SelectionRecord | null> {
+    const offer = this.offers.get(offerId);
+    if (!offer) return null;
+    const selection: SelectionRecord = {
       id,
-      ofertaId,
-      oferta: structuredClone(oferta),
+      offerId,
+      offer: structuredClone(offer),
       createdAt: new Date(),
     };
-    this.selecoes.set(id, selecao);
-    return structuredClone(selecao);
+    this.selections.set(id, selection);
+    return structuredClone(selection);
   }
 
-  async getSelecao(id: string): Promise<SelecaoRecord | null> {
-    const s = this.selecoes.get(id);
+  async getSelection(id: string): Promise<SelectionRecord | null> {
+    const s = this.selections.get(id);
     return s ? structuredClone(s) : null;
   }
 
-  async createReserva(input: NovaReservaInput): Promise<ReservaRecord> {
-    const reserva: ReservaRecord = {
+  async createReservation(input: NewReservationInput): Promise<ReservationRecord> {
+    const reservation: ReservationRecord = {
       reservationId: input.reservationId,
-      selecaoId: input.selecaoId,
-      totalCentavos: input.totalCentavos,
-      viajanteNome: input.viajanteNome,
-      viajanteEmail: input.viajanteEmail,
-      cartaoFinal: input.cartaoFinal,
+      selectionId: input.selectionId,
+      totalCents: input.totalCents,
+      travelerName: input.travelerName,
+      travelerEmail: input.travelerEmail,
+      cardLast4: input.cardLast4,
       createdAt: new Date(),
     };
-    this.reservas.set(reserva.reservationId, reserva);
-    return structuredClone(reserva);
+    this.reservations.set(reservation.reservationId, reservation);
+    return structuredClone(reservation);
   }
 
-  async getReserva(reservationId: string): Promise<ReservaRecord | null> {
-    const r = this.reservas.get(reservationId);
+  async getReservation(reservationId: string): Promise<ReservationRecord | null> {
+    const r = this.reservations.get(reservationId);
     return r ? structuredClone(r) : null;
   }
 }

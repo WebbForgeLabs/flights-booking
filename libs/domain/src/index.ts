@@ -1,20 +1,20 @@
 export {
-  dataIsoValida,
-  hojeSaoPaulo,
-  validarDatasBusca,
-  type MotivoDatasBusca,
-} from './datas.js';
+  isValidIsoDate,
+  todaySaoPaulo,
+  validateSearchDates,
+  type SearchDateIssue,
+} from './dates.js';
 export {
-  cartaoFinal,
-  cvvValido,
-  luhnValido,
-  validadeNoFuturo,
-  validarCartao,
-  type MotivoCartao,
-} from './cartao.js';
-export { gerarReservationId, reservationIdValido } from './reserva.js';
+  cardLast4,
+  isValidCvv,
+  isValidLuhn,
+  expiryIsCurrentOrFuture,
+  validateCard,
+  type CardIssue,
+} from './card.js';
+export { generateReservationId, isValidReservationId } from './reservation.js';
 export {
-  gerarOfertasCatalogo,
-  type OfertaCatalogo,
-  type TrechoCatalogo,
-} from './catalogo.js';
+  generateCatalogOffers,
+  type CatalogOffer,
+  type CatalogSegment,
+} from './catalog.js';

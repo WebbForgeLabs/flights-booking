@@ -11,10 +11,14 @@ export const ERROR_CODES = [
   'not_found',
   'csrf_failed',
   'rate_limited',
-  'selecao_inexistente',
-  'pagamento_recusado',
+  'selection_not_found',
+  'payment_declined',
   'internal_error',
   'network_error',
+  'same_origin_destination',
+  'departure_in_past',
+  'return_before_departure',
+  'invalid_date',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

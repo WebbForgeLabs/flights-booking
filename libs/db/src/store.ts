@@ -1,19 +1,19 @@
 import type {
-  BuscaRecord,
-  NovaBuscaInput,
-  NovaReservaInput,
-  OfertaRecord,
-  ReservaRecord,
-  SelecaoRecord,
+  NewReservationInput,
+  NewSearchInput,
+  OfferRecord,
+  ReservationRecord,
+  SearchRecord,
+  SelectionRecord,
 } from './types.js';
 
 export interface Store {
   ping(): Promise<boolean>;
-  createBusca(input: NovaBuscaInput): Promise<BuscaRecord>;
-  getBusca(id: string): Promise<BuscaRecord | null>;
-  getOferta(id: string): Promise<OfertaRecord | null>;
-  createSelecao(id: string, ofertaId: string): Promise<SelecaoRecord | null>;
-  getSelecao(id: string): Promise<SelecaoRecord | null>;
-  createReserva(input: NovaReservaInput): Promise<ReservaRecord>;
-  getReserva(reservationId: string): Promise<ReservaRecord | null>;
+  createSearch(input: NewSearchInput): Promise<SearchRecord>;
+  getSearch(id: string): Promise<SearchRecord | null>;
+  getOffer(id: string): Promise<OfferRecord | null>;
+  createSelection(id: string, offerId: string): Promise<SelectionRecord | null>;
+  getSelection(id: string): Promise<SelectionRecord | null>;
+  createReservation(input: NewReservationInput): Promise<ReservationRecord>;
+  getReservation(reservationId: string): Promise<ReservationRecord | null>;
 }

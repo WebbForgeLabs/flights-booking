@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import vinext from 'vinext';
 import { withZephyr } from 'vite-plugin-vinext-zephyr';
 
-// why: o plugin da Zephyr espera o SSR como Worker (@cloudflare/vite-plugin), conforme ADR-0003.
+// why: the Zephyr plugin expects SSR as a Worker (@cloudflare/vite-plugin), per ADR-0003.
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig({

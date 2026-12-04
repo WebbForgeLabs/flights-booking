@@ -18,69 +18,69 @@ describe.runIf(Boolean(url))('pg-real store persistence', () => {
     await pool?.end();
   });
 
-  it('writes busca selecao reserva and schema has only cartao_final', async () => {
+  it('writes search selection reservation and schema has only cartao_final', async () => {
     expect(await store.ping()).toBe(true);
     const stamp = Date.now();
-    const buscaId = `b-${stamp}`;
-    const ofertaId = `o-${stamp}`;
-    const selecaoId = `s-${stamp}`;
+    const searchId = `b-${stamp}`;
+    const offerId = `o-${stamp}`;
+    const selectionId = `s-${stamp}`;
 
-    await store.createBusca({
-      id: buscaId,
-      origem: 'GRU',
-      destino: 'GIG',
-      ida: '2026-12-10',
-      volta: '2026-12-15',
-      fonte: 'catalogo',
-      ofertas: [
+    await store.createSearch({
+      id: searchId,
+      origin: 'GRU',
+      destination: 'GIG',
+      departureDate: '2026-12-10',
+      returnDate: '2026-12-15',
+      source: 'catalog',
+      offers: [
         {
-          id: ofertaId,
-          precoCentavos: 25000,
-          trechos: [
+          id: offerId,
+          priceCents: 25000,
+          segments: [
             {
-              sentido: 'ida',
-              origem: 'GRU',
-              destino: 'GIG',
-              data: '2026-12-10',
-              partida: '10:00',
-              chegada: '11:05',
-              duracaoMin: 65,
-              companhia: 'LATAM',
-              paradas: 0,
+              direction: 'outbound',
+              origin: 'GRU',
+              destination: 'GIG',
+              date: '2026-12-10',
+              departure: '10:00',
+              arrival: '11:05',
+              durationMin: 65,
+              airline: 'LATAM',
+              stops: 0,
             },
             {
-              sentido: 'volta',
-              origem: 'GIG',
-              destino: 'GRU',
-              data: '2026-12-15',
-              partida: '20:00',
-              chegada: '21:05',
-              duracaoMin: 65,
-              companhia: 'LATAM',
-              paradas: 0,
+              direction: 'return',
+              origin: 'GIG',
+              destination: 'GRU',
+              date: '2026-12-15',
+              departure: '20:00',
+              arrival: '21:05',
+              durationMin: 65,
+              airline: 'LATAM',
+              stops: 0,
             },
           ],
         },
       ],
     });
 
-    const selecao = await store.createSelecao(selecaoId, ofertaId);
-    expect(selecao).not.toBeNull();
+    const selection = await store.createSelection(selectionId, offerId);
+    expect(selection).not.toBeNull();
 
     const rid = 'FZ-PGREAL23';
-    const reserva = await store.createReserva({
+    const reservation = await store.createReservation({
       reservationId: rid,
-      selecaoId: selecao!.id,
-      totalCentavos: 25000,
-      viajanteNome: 'Bruno',
-      viajanteEmail: 'bruno@example.com',
-      cartaoFinal: '4242',
+      selectionId: selection!.id,
+      totalCents: 25000,
+      travelerName: 'Bruno',
+      travelerEmail: 'bruno@example.com',
+      cardLast4: '4242',
     });
-    expect(reserva.cartaoFinal).toBe('4242');
-    expect(await store.getReserva(rid)).not.toBeNull();
+    expect(reservation.cardLast4).toBe('4242');
+    expect(await store.getReservation(rid)).not.toBeNull();
 
     const cols = await pool.query(
-      `SELECT column_name FROM information_schema.columns WHERE table_name = 'reservas'`
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'reservas'`,
     );
     const names = cols.rows.map((r: { column_name: string }) => r.column_name);
     expect(names).not.toContain('pan');

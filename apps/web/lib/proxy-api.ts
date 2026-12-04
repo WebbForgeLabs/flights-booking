@@ -1,4 +1,4 @@
-export const ALLOWED_ROOTS = new Set(['health', 'buscas', 'selecoes', 'reservas']);
+export const ALLOWED_ROOTS = new Set(['health', 'searches', 'selections', 'reservations']);
 export const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export const NO_BODY_STATUSES = new Set([204, 205, 304]);
 
@@ -11,11 +11,11 @@ function readServerApiUrl(): string {
   return 'https://flights-api-production-5dc7be17.up.railway.app';
 }
 
-export function upstreamBase(): URL {
+function upstreamBase(): URL {
   return new URL(readServerApiUrl().replace(/\/+$/, ''));
 }
 
-/** invariant: only health|buscas|selecoes|reservas; reject traversal. */
+/** invariant: only health|searches|selections|reservations; reject traversal. */
 export function parseApiPath(path: string): string[] | null {
   const trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '');
   if (!trimmed) return null;
