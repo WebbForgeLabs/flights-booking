@@ -11,6 +11,10 @@ COPY apps/api ./apps/api
 COPY libs ./libs
 COPY scripts ./scripts
 
+# hazard: running the API as root in the container expands blast radius if the process is compromised.
+RUN chown -R node:node /app
+USER node
+
 ENV NODE_ENV=production
 EXPOSE 3022
 

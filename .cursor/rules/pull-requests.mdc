@@ -8,7 +8,9 @@ alwaysApply: false
 - Never push directly to `main`. Create a branch, open a PR, and squash-merge it.
 - Before opening the PR, run `npm run lint`, `npm run typecheck`, and the test for the changed behavior.
 - Fill in `.github/pull_request_template.md` with the reason, the evidence, and the impact on permissions.
-- Required checks: `check` and `web-zephyr` (see `.github/workflows/ci.yml`).
-- CodeRabbit review (`.coderabbit.yaml`): reply to each comment with the fix or a brief explanation. Do not resolve a comment without replying.
+- Required checks today: `check` and `web-zephyr` (see `.github/workflows/ci.yml`).
+- Security workflow (`.github/workflows/security.yml`, ADR-0008): jobs `Static checks (A02, A03, A05, A09)`, `Secret scan, full history (A04)`, `Semgrep OWASP rules (A05, A06)`, `CodeQL (A05, A10)`, `Container image scan (A02, A03)`. Add these to branch protection on `main` after they have a green run. Until then they are advisory CI.
+- `security-release-verification` remains a Cursor skill for live / release sign-off; it is not a substitute for the security workflow. `deploy.yml` stays deferred.
+- CodeRabbit review (`.coderabbit.yaml`): the CodeRabbit GitHub App must be installed on the repo. Reply to each comment with the fix or a brief explanation. Do not resolve a comment without replying.
 - Language-only edits to accepted ADRs are allowed under [ADR-0006](../../docs/adr/0006-english-language.md). To change a technical decision, write a new ADR that supersedes the earlier one.
 - Production deployment on Zephyr is done by manually promoting a tag; it never happens automatically on merge.

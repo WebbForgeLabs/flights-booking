@@ -1,0 +1,115 @@
+name: Security
+
+# Read-only with respect to production: nothing here deploys.
+# Cross-tenant staging sweep omitted (ADR-0002: anonymous funnel, no tenant).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks (A02, A03, A05, A09)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Production dependency audit (A03)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Repo checks (SHA pins, SQL and XSS sinks, placeholder secrets, log secrets)
+        run: bash scripts/security/static-checks.sh
+
+  secrets:
+    name: Secret scan, full history (A04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # why: on pull_request events gitleaks reads the PR through the GITHUB_TOKEN; with contents:read alone it returns 403.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # why: gitleaks-action needs a GITLEAKS_LICENSE for organization repos; the MIT CLI is the same scanner, pinned by version and SHA-256.
+      - name: Install gitleaks CLI v8.24.3
+        env:
+          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
+        run: |
+          set -euo pipefail
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan full git history
+        # why: fetch-depth 0 above gives the whole history; detect exits 1 on any finding.
+        run: ./gitleaks detect --source . --redact --verbose --exit-code 1
+
+  sast:
+    name: Semgrep OWASP rules (A05, A06)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep:1.100.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: semgrep scan --config p/owasp-top-ten --error --quiet
+
+  codeql:
+    name: CodeQL (A05, A10)
+    # Code scanning needs GitHub Advanced Security on private repos. Runs only when the repo is public.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@ff0a06e83cb2de871e5a09832bc6a81e7276941f # v3.28.18
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@ff0a06e83cb2de871e5a09832bc6a81e7276941f # v3.28.18
+
+  image:
+    name: Container image scan (A02, A03)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build API image
+        run: docker build -f Dockerfile -t flights-api:ci .
+      # Trivy supply chain incident (2026-03-19, GHSA-69fq-xp46-6x23): only trivy-action >= 0.35.0
+      # (immutable) and Trivy v0.69.3 (immutable release) are vendor-approved. Older Trivy releases were removed.
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          version: v0.69.3
+          image-ref: flights-api:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
