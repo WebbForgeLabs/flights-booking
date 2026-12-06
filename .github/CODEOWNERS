@@ -1,0 +1,4 @@
+# why: ADR-0008 requires code-owner review on the security gate, and on this file so one approved PR cannot drop the rules.
+/.github/CODEOWNERS @skyzito
+/.github/workflows/security.yml @skyzito
+/scripts/security/ @skyzito
