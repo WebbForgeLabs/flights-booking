@@ -1,24 +1,16 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { addCalendarDays, todaySaoPaulo } from '@zephyr/domain';
 import { createSearchAction, type SearchFormState } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
 
-function ymdLocal(offsetDays: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
 function defaultDeparture(): string {
-  return ymdLocal(7);
+  return addCalendarDays(todaySaoPaulo(new Date()), 7);
 }
 
 function defaultReturn(): string {
-  return ymdLocal(14);
+  return addCalendarDays(todaySaoPaulo(new Date()), 14);
 }
 
 export function SearchForm() {

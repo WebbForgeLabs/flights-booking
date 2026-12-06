@@ -78,7 +78,7 @@ describe('security — rate limit by IP (SEG-04)', () => {
   it('returns 429 rate_limited after POST /searches budget is exhausted', async () => {
     const app = await buildApp({
       now: futureDates().now,
-      rateLimits: { searches: 2, reservations: 2 },
+      rateLimits: { searches: 2, selections: 2, reservations: 2 },
     });
     const headers = csrfHeaders();
 
@@ -95,6 +95,40 @@ describe('security — rate limit by IP (SEG-04)', () => {
       url: '/searches',
       headers,
       payload: searchBody,
+    });
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json()).toMatchObject({ error: 'rate_limited' });
+    await app.close();
+  });
+
+  it('returns 429 rate_limited after POST /selections budget is exhausted', async () => {
+    const app = await buildApp({
+      now: futureDates().now,
+      rateLimits: { searches: 30, selections: 2, reservations: 20 },
+    });
+    const headers = csrfHeaders();
+    const search = await app.inject({
+      method: 'POST',
+      url: '/searches',
+      headers,
+      payload: searchBody,
+    });
+    expect(search.statusCode).toBe(200);
+    const offerId = search.json().offers[0].id as string;
+
+    expect(
+      (await app.inject({ method: 'POST', url: '/selections', headers, payload: { offerId } }))
+        .statusCode,
+    ).toBe(200);
+    expect(
+      (await app.inject({ method: 'POST', url: '/selections', headers, payload: { offerId } }))
+        .statusCode,
+    ).toBe(200);
+    const blocked = await app.inject({
+      method: 'POST',
+      url: '/selections',
+      headers,
+      payload: { offerId },
     });
     expect(blocked.statusCode).toBe(429);
     expect(blocked.json()).toMatchObject({ error: 'rate_limited' });

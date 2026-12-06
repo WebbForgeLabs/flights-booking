@@ -16,10 +16,10 @@ export function CheckoutForm({ selectionId }: { selectionId: string }) {
   );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [number, setNumber] = useState('4242424242424242');
+  const [number, setNumber] = useState('');
   const [month, setMonth] = useState('12');
   const [year, setYear] = useState('30');
-  const [cvv, setCvv] = useState('123');
+  const [cvv, setCvv] = useState('');
 
   useEffect(() => {
     let cancelled = false;
