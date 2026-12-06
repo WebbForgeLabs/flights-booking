@@ -13,13 +13,17 @@ fail() { printf 'FAIL  %s\n' "$1"; FAILS=$((FAILS + 1)); }
 skip() { printf 'SKIP  %s (%s)\n' "$1" "$2"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# why: fixed /tmp paths let two runs overwrite each other's evidence; a private per-run dir is removed on exit.
+REPORT_DIR=$(mktemp -d)
+trap 'rm -rf "$REPORT_DIR"' EXIT
+
 # A03: production dependency audit
 if have npm && [ -f package-lock.json ]; then
-  if npm audit --omit=dev --audit-level=high >/tmp/static-npm-audit.txt 2>&1; then
+  if npm audit --omit=dev --audit-level=high >"$REPORT_DIR/npm-audit.txt" 2>&1; then
     pass "npm audit --omit=dev (high and critical)"
   else
     fail "npm audit --omit=dev reports high or critical advisories (see npm output above)"
-    tail -n 20 /tmp/static-npm-audit.txt
+    tail -n 20 "$REPORT_DIR/npm-audit.txt"
   fi
 else
   skip "npm audit" "npm or package-lock.json missing"
@@ -43,7 +47,12 @@ else
 fi
 
 # A05: string-built SQL with interpolation
-SQL_HITS=$(grep -RnE 'query\([[:space:]]*`[^`]*\$\{' apps libs --include='*.ts' 2>/dev/null || true)
+# why: perl slurps each file so a template literal that opens on one line and interpolates on a later line is still caught; grep is line-based and missed that.
+SQL_HITS=$(find apps libs -name '*.ts' -not -path '*/node_modules/*' -exec perl -0777 -ne '
+  while (/\bquery(?:<[^>(]*>)?\(\s*`[^`]*\$\{/g) {
+    my $line = (substr($_, 0, $-[0]) =~ tr/\n//) + 1;
+    print "$ARGV:$line: query template literal with interpolation\n";
+  }' {} + 2>/dev/null || true)
 if [ -z "$SQL_HITS" ]; then
   pass "no template-literal SQL with interpolation"
 else
@@ -83,30 +92,33 @@ fi
 
 # Optional local tools (CI runs dedicated jobs for these)
 if have gitleaks; then
-  if gitleaks detect --no-banner --redact --source . >/tmp/static-gitleaks.txt 2>&1; then
+  if gitleaks detect --no-banner --redact --source . >"$REPORT_DIR/gitleaks.txt" 2>&1; then
     pass "gitleaks (full history)"
   else
-    fail "gitleaks found secrets (output redacted, see /tmp/static-gitleaks.txt)"
+    fail "gitleaks found secrets (output redacted):"
+    tail -n 20 "$REPORT_DIR/gitleaks.txt"
   fi
 else
   skip "gitleaks" "not installed locally; CI job secrets covers this"
 fi
 
 if have semgrep; then
-  if semgrep --config p/owasp-top-ten --error --quiet . >/tmp/static-semgrep.txt 2>&1; then
+  if semgrep --config p/owasp-top-ten --error --quiet . >"$REPORT_DIR/semgrep.txt" 2>&1; then
     pass "semgrep p/owasp-top-ten"
   else
-    fail "semgrep reported findings (see /tmp/static-semgrep.txt)"
+    fail "semgrep reported findings:"
+    tail -n 20 "$REPORT_DIR/semgrep.txt"
   fi
 else
   skip "semgrep" "not installed locally; CI job sast covers this"
 fi
 
 if have trivy && have docker && [ -f Dockerfile ]; then
-  if trivy fs --severity HIGH,CRITICAL --exit-code 1 --quiet . >/tmp/static-trivy.txt 2>&1; then
+  if trivy fs --severity HIGH,CRITICAL --exit-code 1 --quiet . >"$REPORT_DIR/trivy.txt" 2>&1; then
     pass "trivy fs (HIGH, CRITICAL)"
   else
-    fail "trivy reported HIGH or CRITICAL issues (see /tmp/static-trivy.txt)"
+    fail "trivy reported HIGH or CRITICAL issues:"
+    tail -n 20 "$REPORT_DIR/trivy.txt"
   fi
 else
   skip "trivy" "not installed locally or no root Dockerfile; CI job image covers this"

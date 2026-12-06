@@ -27,8 +27,13 @@ ADR-0004 shipped only `ci.yml` (`check`, `web-zephyr`) and deferred the blueprin
 5. Keep the Cursor skill `security-release-verification` as manual / live release sign-off alongside CI.
 6. Do **not** add these jobs to required checks until they have a green run on a PR; then require the check names in the table above on `main`.
 
+7. The image scan fails on any fixed HIGH or CRITICAL finding. The one exception is `skip-files` for `usr/local/lib/node_modules/npm/node_modules/tar/package.json`: npm 12.2.3 (latest) bundles `tar` 7.5.22, fixes exist only in `tar` 8.x, and `tar` 8.x breaks npm 12. The runtime never unpacks tarballs. Remove the exception once npm ships `tar` >= 8.0.2. Every application dependency stays scanned.
+
 ## Consequences
 
 - PRs can fail on `npm audit`, gitleaks, Semgrep, CodeQL, or Trivy until findings are fixed or justified.
 - CodeQL runs only when the repository is public (GitHub Advanced Security otherwise).
-- The API image scanned by Trivy is the root [`Dockerfile`](../../Dockerfile) used for Railway.
+- The API image scanned by Trivy is the root [`Dockerfile`](../../Dockerfile) used for Railway. It is built in GitHub Actions, not by Railway, and it upgrades Debian packages and the base `node:22` tag at build time, so the same commit can produce different OS packages in the scanned and the released image. A green image check is not proof of the Railway artifact; release sign-off must verify the deployed image.
+- Required check names do not by themselves prove a scan ran: the workflow and `static-checks.sh` are editable in the PR they gate. Before adding the names to branch protection, require review for changes to `.github/workflows/security.yml` and `scripts/security/` (CODEOWNERS plus required review).
+- Once the check names are required, removing or renaming their jobs strands every later PR on a missing result. Recovery path: a repository administrator removes the affected contexts in branch protection (keeping `check` and `web-zephyr`), merges the fix, then re-adds the new names.
+- `static-checks.sh` writes scanner reports to a per-run `mktemp -d` directory that is removed on exit and prints the report tail on failure, so concurrent runs do not share evidence.

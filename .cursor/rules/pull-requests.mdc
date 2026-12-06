@@ -6,6 +6,7 @@ alwaysApply: false
 # Delivery through PRs
 
 - Never push directly to `main`. Create a branch, open a PR, and squash-merge it.
+- All GitHub operations (create or edit PRs, drafts, comments, reviews, checks, merges) use the GitHub MCP (`user-github`). Do not depend on the `gh` CLI sign-in.
 - Before opening the PR, run `npm run lint`, `npm run typecheck`, and the test for the changed behavior.
 - Fill in `.github/pull_request_template.md` with the reason, the evidence, and the impact on permissions.
 - Required checks today: `check` and `web-zephyr` (see `.github/workflows/ci.yml`).
