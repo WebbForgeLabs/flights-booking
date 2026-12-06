@@ -113,3 +113,5 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: true
+          # why: npm 12.2.3 (latest) bundles tar 7.5.22; fixes exist only in tar 8.x, which breaks npm 12. The runtime never unpacks tarballs. Skip this single manifest; every app dependency stays scanned. Remove once npm ships tar >= 8.0.2.
+          skip-files: usr/local/lib/node_modules/npm/node_modules/tar/package.json

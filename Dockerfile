@@ -5,7 +5,10 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 # why: production image must not ship vitest/playwright/etc.; also cuts Trivy HIGH/CRITICAL noise from devDeps.
-RUN npm ci --omit=dev \
+# why: the npm bundled in node:22 ships vulnerable internals (tar, cross-spawn, pacote, ...) that Trivy flags; Railway still needs npm for `npm run migrate`, so pin a patched npm instead of removing it.
+# hazard: npm 12.2.3 still bundles tar 7.5.22 (HIGH CVEs fixed only in tar 8.x, which breaks npm 12 and cannot be deleted without breaking `npm run`); the runtime never unpacks tarballs, so security.yml skips only that manifest.
+RUN npm install -g npm@12.2.3 \
+  && npm ci --omit=dev \
   && apt-get update \
   && apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
