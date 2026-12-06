@@ -3,9 +3,12 @@ import type { FastifyInstance } from 'fastify';
 import { SelectionBodySchema } from '@zephyr/api-contracts';
 import type { AppDeps } from '../lib/context.js';
 import { publicOffer } from '../lib/map-offer.js';
+import { buildRateLimits, DEFAULT_RATE_LIMITS } from '../lib/rate-limits.js';
 
 export async function selectionsRoutes(app: FastifyInstance, deps: AppDeps): Promise<void> {
-  app.post('/selections', async (req, reply) => {
+  const limits = buildRateLimits(app.rateLimitBudgets ?? DEFAULT_RATE_LIMITS);
+
+  app.post('/selections', limits.selections, async (req, reply) => {
     const parsed = SelectionBodySchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_body' });
     const selection = await deps.store.createSelection(randomUUID(), parsed.data.offerId);

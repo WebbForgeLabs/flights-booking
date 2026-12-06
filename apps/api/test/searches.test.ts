@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { CatalogProvider } from '../src/flights/catalog-provider.js';
-import type { FlightProvider } from '../src/flights/provider.js';
+import { DuffelProvider } from '../src/flights/duffel-provider.js';
 import { csrfHeaders, futureDates } from './helpers.js';
 
 describe('searches routes', () => {
@@ -30,17 +30,12 @@ describe('searches routes', () => {
     await app.close();
   });
 
-  it('falls back to catalog when provider throws', async () => {
+  it('falls back to catalog when Duffel fetch fails', async () => {
     const { now, departureDate, returnDate } = futureDates();
-    const flights: FlightProvider = {
-      async search(input) {
-        try {
-          throw new Error('network');
-        } catch {
-          return new CatalogProvider().search(input);
-        }
-      },
-    };
+    // why: exercise DuffelProvider production fallback; stub only the failing dependency.
+    const flights = new DuffelProvider('test-token', async () => {
+      throw new Error('network');
+    });
     const app = await buildApp({ now, flights });
     const res = await app.inject({
       method: 'POST',

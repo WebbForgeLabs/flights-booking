@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { MemoryStore } from '@zephyr/db';
 import { buildApp } from '../src/app.js';
 import { CatalogProvider } from '../src/flights/catalog-provider.js';
 import { csrfHeaders, futureDates } from './helpers.js';
@@ -46,7 +47,13 @@ describe('funnel e2e API (C18/C19 proxy)', () => {
   });
 
   it('decline path does not create reservation', async () => {
-    const app = await buildApp({ now: futureDates().now, flights: new CatalogProvider() });
+    const store = new MemoryStore();
+    const createReservation = vi.spyOn(store, 'createReservation');
+    const app = await buildApp({
+      now: futureDates().now,
+      flights: new CatalogProvider(),
+      store,
+    });
     const { departureDate, returnDate } = futureDates();
     const search = await app.inject({
       method: 'POST',
@@ -74,9 +81,7 @@ describe('funnel e2e API (C18/C19 proxy)', () => {
       },
     });
     expect(res.statusCode).toBe(402);
-
-    const missing = await app.inject({ method: 'GET', url: '/reservations/FZ-MISSING1' });
-    expect(missing.statusCode).toBe(404);
+    expect(createReservation).not.toHaveBeenCalled();
     await app.close();
   });
 });
