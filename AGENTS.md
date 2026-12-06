@@ -1,47 +1,48 @@
 # AGENTS.md
 
-Carta de contexto para agentes de IA neste repositório. Leia antes de mexer em código.
+Context brief for AI agents in this repository. Read before changing code.
 
-## O que é
+## What this is
 
-Funil público de compra de passagem: busca, listagem, revisão, checkout com cartão fictício e reservation ID `FZ-XXXXXXXX`. Sem conta e sem tenant (ADR-0002).
+Public flight booking funnel: search, list, review, checkout with a fake card, and reservation ID `FZ-XXXXXXXX`. No account and no tenant (ADR-0002). UI and living docs are English (ADR-0006); filenames, code identifiers, and API wire are English (ADR-0007).
 
-## Estrutura
+## Structure
 
-| Caminho | Papel | Regra principal |
+| Path | Role | Main rule |
 | --- | --- | --- |
-| `libs/domain` | regras puras (datas, Luhn, código FZ-) | sem npm, sem I/O |
-| `libs/api-contracts` | schemas Zod e envelope de erro | só `zod` e domínio |
-| `libs/db` | `Store`, `MemoryStore`, `PgStore`, migrations | SQL parametrizado; migrations imutáveis |
-| `libs/payments` | porta de pagamento e adaptador fake | PAN e CVV nunca persistem |
-| `apps/api` | Fastify, porta 3022 | `app.ts` só compõe |
-| `apps/web` | vinext (Next 16 API) na Zephyr, porta 3021 | sem `fs`, sem `pg`; fala só com o BFF |
-| `docs/adr` | decisões aceitas | ADR aceito não se edita |
+| `libs/domain` | pure rules (dates, Luhn, FZ- code) | no npm, no I/O |
+| `libs/api-contracts` | Zod schemas and error envelope | only `zod` and domain |
+| `libs/db` | `Store`, `MemoryStore`, `PgStore`, migrations | parameterized SQL; immutable migrations |
+| `libs/payments` | payment port and fake adapter | PAN and CVV never persist |
+| `apps/api` | Fastify, port 3022 | `app.ts` only composes |
+| `apps/web` | vinext (Next 16 API) on Zephyr, port 3021 | no `fs`, no `pg`; Server Actions → Railway (`SERVER_API_URL`); `/api` Route Handlers for local SEG only |
+| `docs/adr` | accepted decisions | language-only edits allowed (ADR-0006); wire/filenames English (ADR-0007); technical changes need a new ADR |
 
-Fronteiras Nx são verificadas pelo ESLint (`@nx/enforce-module-boundaries`). Caps: 320 linhas por arquivo, 160 por função.
+Nx boundaries are enforced by ESLint (`@nx/enforce-module-boundaries`). Caps: 320 lines per file, 160 per function.
 
-## Invariantes
+## Invariants
 
-1. O preço cobrado é sempre o da oferta gravada no servidor. O body do checkout nunca define valor.
-2. Datas de negócio usam `America/Sao_Paulo`. Nunca uma fatia UTC de `new Date()`.
-3. PAN e CVV não aparecem em resposta, log ou banco. Só os 4 últimos dígitos são persistidos.
-4. `main` é protegida: mudança entra por PR com squash.
-5. Actions fixadas por SHA de 40 caracteres.
+1. The charged price is always the offer stored on the server. The checkout body never sets amount.
+2. Business dates use `America/Sao_Paulo`. Never a UTC slice of `new Date()`.
+3. PAN and CVV never appear in responses, logs, or the database. Only the last 4 digits are persisted.
+4. `main` is protected: changes enter via PR with squash merge.
+5. GitHub Actions are pinned by 40-character SHA.
 
-## Comandos
+## Commands
 
 ```bash
 npm ci
-npm run lint        # ESLint + fronteiras Nx
-npm run typecheck   # tsc da API e do web
-npm run build:web  # vinext build com withZephyr()
+npm run lint        # ESLint + Nx boundaries
+npm run typecheck   # tsc for API and web
+npm run build:web   # vinext build with withZephyr()
 npm run test:domain | test:api | test:web
 ```
 
-Deploy do web: Zephyr Cloud via CI com `ZE_CI_TOKEN` (ADR-0003, ADR-0004).
+Web deploy: Zephyr Cloud via CI; GitHub secret `ZEPHYR_CI_TOKEN` maps to env `ZE_CI_TOKEN` (ADR-0003, ADR-0004).
+API deploy: Railway + Postgres; see `docs/api-host.md`. On Zephyr the browser does not use `/api/*` (CF 1003) — it uses Server Actions.
 
-## Onde está a prova
+## Where the proof is
 
-- Spec EARS: `.specs/features/reserva-voo/spec.md`
-- Tarefas e checks: `.specs/features/reserva-voo/tasks.md`
-- Decisões: `docs/adr/`
+- EARS spec: `.specs/features/flight-booking/spec.md`
+- Tasks and checks: `.specs/features/flight-booking/tasks.md`
+- Decisions: `docs/adr/`

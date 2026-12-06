@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap');
-@import 'tailwindcss';
 
 :root {
   --ink: #14212b;
@@ -92,14 +91,14 @@ select {
   color: #4b5c66;
 }
 
-.aviso {
+.notice {
   background: #fff7e8;
   border: 1px solid #ecd9a8;
   border-radius: 0.6rem;
   padding: 0.75rem 1rem;
 }
 
-.erro {
+.error {
   color: var(--alert);
 }
 

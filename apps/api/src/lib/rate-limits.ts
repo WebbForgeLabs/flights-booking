@@ -14,18 +14,21 @@ function ipRateLimit(max: number, timeWindow = '1 minute') {
 }
 
 export type RateLimitBudgets = {
-  buscas: number;
-  reservas: number;
+  searches: number;
+  selections: number;
+  reservations: number;
 };
 
 export const DEFAULT_RATE_LIMITS: RateLimitBudgets = {
-  buscas: 30,
-  reservas: 20,
+  searches: 30,
+  selections: 30,
+  reservations: 20,
 };
 
 export function buildRateLimits(budgets: RateLimitBudgets = DEFAULT_RATE_LIMITS) {
   return {
-    buscas: ipRateLimit(budgets.buscas),
-    reservas: ipRateLimit(budgets.reservas),
+    searches: ipRateLimit(budgets.searches),
+    selections: ipRateLimit(budgets.selections),
+    reservations: ipRateLimit(budgets.reservations),
   } as const;
 }

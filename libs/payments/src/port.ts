@@ -1,9 +1,9 @@
 export type ChargeInput = {
   pan: string;
   cvv: string;
-  mes: number;
-  ano: number;
-  amountCentavos: number;
+  month: number;
+  year: number;
+  amountCents: number;
 };
 
 export type ChargeResult =

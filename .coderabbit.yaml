@@ -1,5 +1,8 @@
-# Esquema V2 da CodeRabbit (sem `version`). Referencia: docs/adr/0004 e AGENTS.md.
-language: pt-BR
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit schema V2 (no `version`). Reference: docs/adr/0004 and AGENTS.md.
+language: en-US
+chat:
+  auto_reply: true
 reviews:
   profile: assertive
   poem: false
@@ -17,34 +20,44 @@ reviews:
   path_instructions:
     - path: "libs/domain/**"
       instructions: |
-        Sem dependencias externas e sem I/O. Datas de negocio em America/Sao_Paulo, nunca fatia UTC.
-        Regras de busca, Luhn e formato FZ- ficam aqui, com teste unitario.
+        No external dependencies and no I/O. Business dates use America/Sao_Paulo, never a UTC slice.
+        Search rules, Luhn, and the FZ- format live here, with unit tests.
     - path: "libs/api-contracts/**"
       instructions: |
-        Apenas zod e scope:shared. Erros no envelope { error: code }. Nunca devolver err.message interno.
+        Only zod and scope:shared. Errors use the envelope { error: code }. Never return internal err.message.
     - path: "libs/db/**"
       instructions: |
-        SQL parametrizado ($1, $2), sem interpolacao de string. Todo metodo novo de Store atualiza
-        store.ts, MemoryStore e PgStore juntos. Migration aplicada e imutavel: corrija com uma nova.
+        Parameterized SQL ($1, $2), no string interpolation. Every new Store method updates
+        store.ts, MemoryStore, and PgStore together. An applied migration is immutable: fix it with a new one.
     - path: "libs/payments/**"
       instructions: |
-        PAN e CVV nunca sao persistidos, nunca vao a log e nunca voltam em resposta.
-        Persistir somente os 4 ultimos digitos.
+        PAN and CVV are never persisted, never logged, and never returned in responses.
+        Persist only the last 4 digits.
     - path: "apps/api/**"
       instructions: |
-        app.ts so compoe plugins e rotas, sem logica de negocio. POST com CSRF e rate limit.
-        O preco cobrado vem sempre da oferta gravada no servidor, nunca do body.
+        app.ts only composes plugins and routes, with no business logic. POST requires CSRF and rate limiting.
+        The charged price always comes from the offer stored on the server, never from the body.
     - path: "apps/web/**"
       instructions: |
-        Sem fs, sem pg, sem fastify. O web roda como Worker (vinext + Cloudflare, ADR-0003).
-        Chamadas somente para /api do mesmo origin.
+        No fs, no pg, no fastify. The web app runs as a Worker (vinext + Cloudflare, ADR-0003).
+        Browser calls Server Actions that proxy to Railway via SERVER_API_URL; /api Route Handlers are for local SEG only.
+    - path: "e2e/**"
+      instructions: |
+        English UI labels and routes only (/flights, /review, /checkout, /reservations; searchId query).
+        No Portuguese paths or field names. Assertions must match current funnel copy.
+    - path: ".specs/**"
+      instructions: |
+        Living specs are English. Criterion IDs BUSCA/SEL/PAG/SEG/UI are stable historical prefixes.
+        HTTP paths and wire fields in specs must stay English (ADR-0007).
     - path: "docs/adr/**"
       instructions: |
-        ADR aceito nao se edita. Para mudar uma decisao, crie um ADR novo que supera o anterior.
+        Do not change the technical decision of an accepted ADR. To change a decision, add a new ADR that supersedes it.
+        Language-only edits are allowed under ADR-0006.
+        Filenames, code identifiers, and API wire are English per ADR-0007; Postgres physical names stay Portuguese until a later ADR.
     - path: ".github/workflows/**"
       instructions: |
-        Actions fixadas por SHA de 40 caracteres. Permissoes minimas (contents: read).
-        ZE_CI_TOKEN nunca pode ficar acessivel a job de PR vindo de fork.
+        Actions pinned by 40-character SHA. Minimal permissions (contents: read).
+        GitHub secret ZEPHYR_CI_TOKEN maps to job env ZE_CI_TOKEN; never expose it to a job on a PR from a fork.
   tools:
     eslint:
       enabled: true

@@ -1,5 +1,5 @@
-import { BuscaForm } from '../features/reserva/BuscaForm';
+import { SearchForm } from '../features/booking/SearchForm';
 
 export default function HomePage() {
-  return <BuscaForm />;
+  return <SearchForm />;
 }

@@ -1,73 +1,73 @@
-export type FonteVoos = 'catalogo' | 'duffel';
+export type FlightSource = 'catalog' | 'duffel';
 
-export type TrechoRecord = {
+export type SegmentRecord = {
   id: string;
-  sentido: 'ida' | 'volta';
-  origem: string;
-  destino: string;
-  data: string;
-  partida: string;
-  chegada: string;
-  duracaoMin: number;
-  companhia: string;
-  paradas: number;
+  direction: 'outbound' | 'return';
+  origin: string;
+  destination: string;
+  date: string;
+  departure: string;
+  arrival: string;
+  durationMin: number;
+  airline: string;
+  stops: number;
 };
 
-export type OfertaRecord = {
+export type OfferRecord = {
   id: string;
-  buscaId: string;
-  precoCentavos: number;
-  moeda: 'BRL';
-  trechos: TrechoRecord[];
+  searchId: string;
+  priceCents: number;
+  currency: 'BRL';
+  segments: SegmentRecord[];
 };
 
-export type BuscaRecord = {
+export type SearchRecord = {
   id: string;
-  origem: string;
-  destino: string;
-  ida: string;
-  volta: string;
-  fonte: FonteVoos;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  returnDate: string;
+  source: FlightSource;
   createdAt: Date;
-  ofertas: OfertaRecord[];
+  offers: OfferRecord[];
 };
 
-export type SelecaoRecord = {
+export type SelectionRecord = {
   id: string;
-  ofertaId: string;
-  oferta: OfertaRecord;
+  offerId: string;
+  offer: OfferRecord;
   createdAt: Date;
 };
 
-export type ReservaRecord = {
+export type ReservationRecord = {
   reservationId: string;
-  selecaoId: string;
-  totalCentavos: number;
-  viajanteNome: string;
-  viajanteEmail: string;
-  cartaoFinal: string;
+  selectionId: string;
+  totalCents: number;
+  travelerName: string;
+  travelerEmail: string;
+  cardLast4: string;
   createdAt: Date;
 };
 
-export type NovaBuscaInput = {
+export type NewSearchInput = {
   id: string;
-  origem: string;
-  destino: string;
-  ida: string;
-  volta: string;
-  fonte: FonteVoos;
-  ofertas: Array<{
+  origin: string;
+  destination: string;
+  departureDate: string;
+  returnDate: string;
+  source: FlightSource;
+  offers: Array<{
     id: string;
-    precoCentavos: number;
-    trechos: Array<Omit<TrechoRecord, 'id'> & { id?: string }>;
+    priceCents: number;
+    segments: Array<Omit<SegmentRecord, 'id'> & { id?: string }>;
   }>;
 };
 
-export type NovaReservaInput = {
+export type NewReservationInput = {
   reservationId: string;
-  selecaoId: string;
-  totalCentavos: number;
-  viajanteNome: string;
-  viajanteEmail: string;
-  cartaoFinal: string;
+  selectionId: string;
+  totalCents: number;
+  travelerName: string;
+  travelerEmail: string;
+  cardLast4: string;
 };

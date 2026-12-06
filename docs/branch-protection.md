@@ -1,6 +1,6 @@
 # Branch protection on `main`
 
-Operational checklist for [ADR-0004](adr/0004-entrega-por-pr-e-zephyr-ci.md). This file is mutable; the accepted ADR is not.
+Operational checklist for [ADR-0004](adr/0004-delivery-via-pr-and-zephyr-ci.md). This file is mutable; the accepted ADR is not.
 
 ## Required settings
 
@@ -30,6 +30,8 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ## CI note
 
 Required checks are reported by `.github/workflows/ci.yml` on `push` to any branch (and on `pull_request` / `workflow_dispatch`). Feature-branch pushes are what satisfy protection when opening a PR.
+
+The `check` job runs lint, typecheck, `test:domain`, `test:api`, `test:web`, and Playwright e2e. The `web-zephyr` job builds and deploys the web Worker.
 
 ## Evidence (2026-12-02)
 

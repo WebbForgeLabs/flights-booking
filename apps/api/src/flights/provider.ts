@@ -1,18 +1,18 @@
-import type { OfertaCatalogo } from '@zephyr/domain';
-import type { FonteVoos } from '@zephyr/db';
+import type { CatalogOffer } from '@zephyr/domain';
+import type { FlightSource } from '@zephyr/db';
 
 export type FlightSearchInput = {
-  origem: string;
-  destino: string;
-  ida: string;
-  volta: string;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  returnDate: string;
 };
 
 export type FlightSearchResult = {
-  fonte: FonteVoos;
-  ofertas: OfertaCatalogo[];
+  source: FlightSource;
+  offers: CatalogOffer[];
 };
 
 export interface FlightProvider {
-  buscar(input: FlightSearchInput): Promise<FlightSearchResult>;
+  search(input: FlightSearchInput): Promise<FlightSearchResult>;
 }

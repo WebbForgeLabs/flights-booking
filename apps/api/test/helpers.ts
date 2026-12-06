@@ -11,5 +11,5 @@ export function csrfHeaders(extra: Record<string, string> = {}) {
 }
 
 export function futureDates(now = new Date('2026-12-02T15:00:00.000Z')) {
-  return { now: () => now, ida: '2026-12-10', volta: '2026-12-15' };
+  return { now: () => now, departureDate: '2026-12-10', returnDate: '2026-12-15' };
 }

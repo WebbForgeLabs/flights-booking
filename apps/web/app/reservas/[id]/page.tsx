@@ -1,10 +1,11 @@
-import { Confirmacao } from '../../../features/reserva/Confirmacao';
+import { redirect } from 'next/navigation';
 
-export default async function ReservaPage({
+// why: ADR-0007 removed /reservas; old confirmation URLs must still resolve.
+export default async function LegacyReservationRedirect({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <Confirmacao reservationId={id} />;
+  redirect(`/reservations/${id}`);
 }

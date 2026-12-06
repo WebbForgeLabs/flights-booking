@@ -51,18 +51,18 @@ describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
     expect(unlisted.status).toBe(404);
 
     const traversal = await proxyGet(
-      new NextRequest('https://app.example.com/api/buscas/..'),
-      { params: Promise.resolve({ path: ['buscas', '..'] }) }
+      new NextRequest('https://app.example.com/api/searches/..'),
+      { params: Promise.resolve({ path: ['searches', '..'] }) }
     );
     expect(traversal.status).toBe(404);
 
     const badOrigin = await proxyPost(
-      new NextRequest('https://app.example.com/api/buscas', {
+      new NextRequest('https://app.example.com/api/searches', {
         method: 'POST',
         headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
         body: '{}',
       }),
-      { params: Promise.resolve({ path: ['buscas'] }) }
+      { params: Promise.resolve({ path: ['searches'] }) }
     );
     expect(badOrigin.status).toBe(403);
     expect(await badOrigin.json()).toEqual({ error: 'csrf_failed' });
@@ -79,7 +79,7 @@ describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
     }) as typeof fetch;
 
     const res = await proxyPost(
-      new NextRequest('https://app.example.com/api/buscas', {
+      new NextRequest('https://app.example.com/api/searches', {
         method: 'POST',
         headers: {
           origin: 'https://app.example.com',
@@ -87,7 +87,7 @@ describe('web security — BFF /api/[...path] (SEG-02, SEG-03)', () => {
           'x-csrf-token': 'abc',
         },
       }),
-      { params: Promise.resolve({ path: ['buscas'] }) }
+      { params: Promise.resolve({ path: ['searches'] }) }
     );
     expect(res.status).toBe(204);
     const cookie = res.headers.get('set-cookie') ?? '';

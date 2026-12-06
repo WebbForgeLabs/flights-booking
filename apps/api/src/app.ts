@@ -13,9 +13,9 @@ import {
   DEFAULT_RATE_LIMITS,
   type RateLimitBudgets,
 } from './lib/rate-limits.js';
-import { buscasRoutes } from './routes/buscas.js';
-import { reservasRoutes } from './routes/reservas.js';
-import { selecoesRoutes } from './routes/selecoes.js';
+import { searchesRoutes } from './routes/searches.js';
+import { reservationsRoutes } from './routes/reservations.js';
+import { selectionsRoutes } from './routes/selections.js';
 
 export type AppOpts = {
   store?: Store;
@@ -81,9 +81,9 @@ export async function buildApp(opts: AppOpts = {}): Promise<FastifyInstance> {
   app.get('/health', checkHealth);
   app.get('/health/ready', checkHealth);
 
-  await buscasRoutes(app, deps);
-  await selecoesRoutes(app, deps);
-  await reservasRoutes(app, deps);
+  await searchesRoutes(app, deps);
+  await selectionsRoutes(app, deps);
+  await reservationsRoutes(app, deps);
   return app;
 }
 

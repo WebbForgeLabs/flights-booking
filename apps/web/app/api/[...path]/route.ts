@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  ALLOWED_ROOTS,
   NO_BODY_STATUSES,
   UNSAFE_METHODS,
   fetchUpstream,
+  parseApiPath,
   readSetCookies,
   rewriteSetCookie,
 } from '../../../lib/proxy-api';
@@ -37,14 +37,9 @@ function originHeaderMatches(raw: string | null, expectedOrigin: string): boolea
 
 async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse> {
   const { path } = await ctx.params;
-  const segments = Array.isArray(path) ? path : [];
-  if (segments.length === 0 || !ALLOWED_ROOTS.has(segments[0] ?? '')) {
+  const segments = parseApiPath(Array.isArray(path) ? path.join('/') : '');
+  if (!segments) {
     return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  }
-  for (const seg of segments) {
-    if (!seg || seg === '.' || seg === '..' || /[\\/\0]/.test(seg)) {
-      return NextResponse.json({ error: 'not_found' }, { status: 404 });
-    }
   }
 
   const method = req.method.toUpperCase();
@@ -91,7 +86,7 @@ async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse>
     const status = upstream.error === 'network_error' ? 502 : 404;
     return NextResponse.json(
       { error: upstream.error === 'network_error' ? 'network_error' : 'not_found' },
-      { status }
+      { status },
     );
   }
 
@@ -114,18 +109,11 @@ async function proxy(req: NextRequest, ctx: RouteContext): Promise<NextResponse>
 export function GET(req: NextRequest, ctx: RouteContext) {
   return proxy(req, ctx);
 }
+
 export function HEAD(req: NextRequest, ctx: RouteContext) {
   return proxy(req, ctx);
 }
+
 export function POST(req: NextRequest, ctx: RouteContext) {
-  return proxy(req, ctx);
-}
-export function PUT(req: NextRequest, ctx: RouteContext) {
-  return proxy(req, ctx);
-}
-export function PATCH(req: NextRequest, ctx: RouteContext) {
-  return proxy(req, ctx);
-}
-export function DELETE(req: NextRequest, ctx: RouteContext) {
   return proxy(req, ctx);
 }

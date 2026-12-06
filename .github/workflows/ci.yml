@@ -37,6 +37,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:domain
+      - run: npm run test:api
+      - run: npm run test:web
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
@@ -46,7 +49,7 @@ jobs:
     name: web-zephyr
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # Pull request vindo de fork nao recebe secret; o job e pulado para ele.
+    # PRs from forks do not receive the secret; this job is skipped for them.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.fork != true
     env:
       ZE_CI_TOKEN: ${{ secrets.ZEPHYR_CI_TOKEN }}

@@ -1,14 +1,14 @@
 ---
-description: Entrega por PR: main protegida, squash merge, checks obrigatorios e resposta aos comentarios do CodeRabbit.
+description: "Delivery through PRs: protected main, squash merges, required checks, and replies to CodeRabbit comments."
 alwaysApply: false
 ---
 
-# Entrega por PR
+# Delivery through PRs
 
-- Nunca faça push direto na `main`. Crie uma branch, abra um PR e faça squash merge.
-- Antes de abrir o PR, rode `npm run lint`, `npm run typecheck` e o teste do que mudou.
-- Preencha `.github/pull_request_template.md` com o motivo, a prova e o impacto em permissão.
-- Checks obrigatórios: `check` e `web-zephyr` (ver `.github/workflows/ci.yml`).
-- Revisão do CodeRabbit (`.coderabbit.yaml`): responda cada comentário com a correção ou com uma justificativa curta. Não resolva sem responder.
-- Não altere ADR aceito. Para mudar uma decisão, crie um ADR novo que supera o anterior.
-- Deploy de produção na Zephyr é promoção manual de tag, nunca automática a partir do merge.
+- Never push directly to `main`. Create a branch, open a PR, and squash-merge it.
+- Before opening the PR, run `npm run lint`, `npm run typecheck`, and the test for the changed behavior.
+- Fill in `.github/pull_request_template.md` with the reason, the evidence, and the impact on permissions.
+- Required checks: `check` and `web-zephyr` (see `.github/workflows/ci.yml`).
+- CodeRabbit review (`.coderabbit.yaml`): reply to each comment with the fix or a brief explanation. Do not resolve a comment without replying.
+- Language-only edits to accepted ADRs are allowed under [ADR-0006](../../docs/adr/0006-english-language.md). To change a technical decision, write a new ADR that supersedes the earlier one.
+- Production deployment on Zephyr is done by manually promoting a tag; it never happens automatically on merge.

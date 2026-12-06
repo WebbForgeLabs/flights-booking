@@ -1,23 +1,23 @@
-## O que muda
+## What changed
 
-<!-- Uma frase por mudança relevante. -->
+<!-- One sentence per significant change. -->
 
-## Por que
+## Why
 
-<!-- Motivo e link para a spec, ADR ou tarefa (ex.: .specs/features/reserva-voo/spec.md, BUSCA-01). -->
+<!-- Reason and link to the spec, ADR, or task (e.g., .specs/features/flight-booking/spec.md, BUSCA-01). -->
 
-## Prova
+## Evidence
 
-<!-- Comando executado e resultado. Ex.: `npm run lint` -> exit 0. -->
+<!-- Command run and result. E.g., `npm run lint` -> exit 0. -->
 
-## Impacto em permissão e dados
+## Impact on permissions and data
 
-- [ ] Nenhum (o funil é anônimo, sem tenant)
-- [ ] Toca em PAN, CVV ou dados de reserva: descrever abaixo
+- [ ] None (the funnel is anonymous and has no tenant)
+- [ ] Affects PAN, CVV, or reservation data: describe below
 
 ## Checklist
 
-- [ ] `npm run lint` e `npm run typecheck` passam
-- [ ] Teste novo ou ajustado para o critério alterado (sem remover teste)
-- [ ] Nenhum ADR aceito foi editado
-- [ ] Comentários do CodeRabbit respondidos
+- [ ] `npm run lint` and `npm run typecheck` pass
+- [ ] A test was added or updated for the changed criterion (no tests removed)
+- [ ] No accepted ADR had its technical decision changed (language-only edits OK under ADR-0006)
+- [ ] CodeRabbit comments have been answered

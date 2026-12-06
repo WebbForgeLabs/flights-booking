@@ -55,7 +55,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '^(?!\\./)',
-              message: 'libs/domain nao importa pacotes nem outras libs.',
+              message: 'libs/domain must not import packages or other libs.',
             },
           ],
         },
@@ -66,14 +66,14 @@ export default tseslint.config(
     files: ['libs/api-contracts/src/**/*.ts'],
     rules: banImports(
       ['pg', 'fastify', 'next', 'react', 'node:*', '@fastify/*', '@zephyr/db', '@zephyr/payments'],
-      'libs/api-contracts importa apenas zod e o dominio.',
+      'libs/api-contracts may import only zod and domain.',
     ),
   },
   {
     files: ['apps/web/**/*.{ts,tsx}'],
     rules: banImports(
       ['pg', 'fastify', '@fastify/*', '@zephyr/db', '@zephyr/payments'],
-      'apps/web nao importa backend nem infra.',
+      'apps/web must not import backend or infra.',
     ),
   },
   {
