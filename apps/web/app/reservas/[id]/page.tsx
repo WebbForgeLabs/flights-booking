@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-/** why: preserve confirmation links issued under the pre-ADR-0007 Portuguese path. */
+// why: ADR-0007 removed /reservas; old confirmation URLs must still resolve.
 export default async function LegacyReservationRedirect({
   params,
 }: {
