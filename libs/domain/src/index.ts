@@ -1,4 +1,5 @@
 export {
+  addCalendarDays,
   isValidIsoDate,
   todaySaoPaulo,
   validateSearchDates,

@@ -5,6 +5,7 @@ Items are ordered by severity. A high-severity issue blocks merging.
 ## Blocking (high)
 
 - Full card number or CVV in code, logs, responses, or the database.
+  Exception: fake-adapter fixtures in `**/test/**`, `**/*.test.*`, and `e2e/**` may use only the synthetic PAG-01 / PAG-02 numbers (`4242424242424242` approve, `4000000000000002` decline) and a matching 3-digit CVV required to exercise `FakePaymentAdapter`. App UI and production paths must still start empty of PAN/CVV.
 - Price charged comes from the request body instead of the offer stored on the server.
 - SQL uses string interpolation instead of `$1, $2`.
 - Import violates module boundaries: `apps/web` imports `pg`, `fastify`, or `libs/payments`; `libs/domain` imports an npm package.
