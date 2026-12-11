@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { createSelectionAction, invokeApi, type SelectionFormState } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
+import { StepPending } from './FunnelTransition';
 import { OfferCard } from './OfferCard';
 import type { SearchResult } from '@zephyr/api-contracts';
 
@@ -58,6 +59,7 @@ export function FlightList({ searchId }: { searchId: string }) {
           offer={o}
           action={
             <form action={formAction}>
+              <StepPending />
               <input type="hidden" name="offerId" value={o.id} />
               <button type="submit" disabled={pending}>
                 Choose

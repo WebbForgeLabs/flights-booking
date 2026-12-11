@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+async function expectStepSpinner(page: Page) {
+  const status = page.getByRole('status', { name: 'Loading next step' });
+  await expect(status).toBeVisible();
+  await expect(status).toBeHidden({ timeout: 30_000 });
+}
+
 async function searchGruGig(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Flight search' })).toBeVisible();
@@ -7,17 +13,20 @@ async function searchGruGig(page: Page) {
   await page.getByLabel('Destination (IATA)').fill('GIG');
   // why: Zephyr blocks /api Route Handlers; CSRF is seeded inside invokeApi on first POST.
   await page.getByRole('button', { name: 'Search' }).click();
+  await expectStepSpinner(page);
   await expect(page.getByRole('heading', { name: 'Offers' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Demo results from the local catalog')).toBeVisible();
 }
 
 async function chooseFirstOffer(page: Page) {
   await page.getByRole('button', { name: 'Choose' }).first().click();
+  await expectStepSpinner(page);
   await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible({ timeout: 30_000 });
 }
 
 async function goToCheckout(page: Page) {
   await page.getByRole('link', { name: 'Continue' }).click();
+  await expectStepSpinner(page);
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -45,6 +54,7 @@ test.describe('reservation funnel (C18/C19)', () => {
     await page.getByLabel('Year (YY)').fill('30');
     await page.getByLabel('CVV').fill('123');
     await page.getByRole('button', { name: 'Pay and book' }).click();
+    await expectStepSpinner(page);
 
     await expect(page.getByRole('heading', { name: 'Reservation confirmed' })).toBeVisible({
       timeout: 30_000,
@@ -64,6 +74,7 @@ test.describe('reservation funnel (C18/C19)', () => {
     await page.getByLabel('Year (YY)').fill('30');
     await page.getByLabel('CVV').fill('123');
     await page.getByRole('button', { name: 'Pay and book' }).click();
+    await expectStepSpinner(page);
 
     await expect(page.getByText('Payment declined')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();

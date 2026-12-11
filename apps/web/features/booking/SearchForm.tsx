@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { addCalendarDays, todaySaoPaulo } from '@zephyr/domain';
 import { createSearchAction, type SearchFormState } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
+import { StepPending } from './FunnelTransition';
 
 function defaultDeparture(): string {
   return addCalendarDays(todaySaoPaulo(new Date()), 7);
@@ -25,6 +26,7 @@ export function SearchForm() {
 
   return (
     <form className="panel" action={formAction} style={{ display: 'grid', gap: '0.9rem' }}>
+      <StepPending />
       <h1 style={{ margin: 0 }}>Flight search</h1>
       <p className="muted" style={{ margin: 0 }}>
         Round trip for 1 adult. Prices in BRL.

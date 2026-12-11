@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { invokeApi } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
+import { useFunnelTransition } from './FunnelTransition';
 import { OfferCard } from './OfferCard';
 import type { SelectionResponse } from '@zephyr/api-contracts';
 
 export function ReviewPanel({ selectionId }: { selectionId: string }) {
+  const { beginStep } = useFunnelTransition();
   const [data, setData] = useState<SelectionResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export function ReviewPanel({ selectionId }: { selectionId: string }) {
         >
           Back
         </Link>
-        <Link className="btn" href={`/checkout/${selectionId}`}>
+        <Link className="btn" href={`/checkout/${selectionId}`} onClick={beginStep}>
           Continue
         </Link>
       </div>
