@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { createReservationAction, invokeApi, type CheckoutFormState } from './api-actions';
 import { FunnelStatus } from './FunnelStatus';
+import { StepPending } from './FunnelTransition';
 import { formatBRL } from './format';
 import type { Offer } from '@zephyr/api-contracts';
 
@@ -46,6 +47,7 @@ export function CheckoutForm({ selectionId }: { selectionId: string }) {
 
   return (
     <form className="panel" action={formAction} style={{ display: 'grid', gap: '0.85rem' }}>
+      <StepPending />
       <h1 style={{ margin: 0 }}>Checkout</h1>
       <input type="hidden" name="selectionId" value={selectionId} />
       {offer ? (

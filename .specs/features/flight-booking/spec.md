@@ -45,6 +45,7 @@ EARS notation. Criterion IDs keep stable historical prefixes (`BUSCA`, `SEL`, `P
 - **UI-03** WHEN the visitor is reviewing the itinerary THEN the system SHALL offer "Back" (to the results) and "Continue" (to checkout).
 - **UI-04** WHEN a reservation is created THEN the system SHALL show the reservation ID on the confirmation page.
 - **UI-05** WHEN payment is declined THEN the system SHALL keep the visitor at checkout and show the decline message.
+- **UI-06** WHEN the visitor advances to the next funnel step (Search, Choose, Continue, or Pay) THEN the system SHALL show a centered full-screen "Loading next step" status for at least 3 seconds.
 
 ## Implicit requirements sweep
 

@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { FunnelTransitionProvider } from '../features/booking/FunnelTransition';
 import './globals.css';
 
 export const metadata = {
@@ -12,10 +13,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body data-nonce={nonce}>
-        <header className="shell" style={{ paddingBottom: 0 }}>
-          <p style={{ margin: 0, fontWeight: 700, letterSpacing: '0.04em' }}>FLIGHTS ZEPHYR</p>
-        </header>
-        <main className="shell">{children}</main>
+        <FunnelTransitionProvider>
+          <header className="shell" style={{ paddingBottom: 0 }}>
+            <p style={{ margin: 0, fontWeight: 700, letterSpacing: '0.04em' }}>FLIGHTS ZEPHYR</p>
+          </header>
+          <main className="shell">{children}</main>
+        </FunnelTransitionProvider>
       </body>
     </html>
   );
