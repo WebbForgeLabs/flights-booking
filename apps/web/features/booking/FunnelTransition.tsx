@@ -25,6 +25,7 @@ const FunnelTransitionContext = createContext<FunnelTransitionContextValue | nul
 
 export function FunnelTransitionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [hydrated, setHydrated] = useState(false);
   const [visible, setVisible] = useState(false);
   const busyRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
@@ -90,6 +91,8 @@ export function FunnelTransitionProvider({ children }: { children: ReactNode }) 
     }
   }, [pathname, scheduleHideIfIdle]);
 
+  useEffect(() => setHydrated(true), []);
+
   useEffect(() => clearTimer, [clearTimer]);
 
   useEffect(() => {
@@ -114,7 +117,9 @@ export function FunnelTransitionProvider({ children }: { children: ReactNode }) 
 
   return (
     <FunnelTransitionContext.Provider value={{ beginStep, beginPending, endStep }}>
-      <div inert={visible}>{children}</div>
+      <div inert={visible} data-funnel-ready={hydrated ? 'true' : undefined}>
+        {children}
+      </div>
       {visible ? (
         <div
           ref={overlayRef}

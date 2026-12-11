@@ -1,35 +1,35 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function expectStepSpinner(page: Page) {
+async function expectStepSpinner(page: Page, trigger: () => Promise<void>) {
   const status = page.getByRole('status', { name: 'Loading next step' });
+  // why: record before click so slow CI polling on toBeVisible does not undercount the 3s UI-06 hold.
+  const startedAt = Date.now();
+  await trigger();
   await expect(status).toBeVisible();
-  const shownAt = Date.now();
   await expect(status).toBeHidden({ timeout: 30_000 });
-  // why: UI-06 requires at least 3s visible; 2800ms allows polling jitter while ruling out a quick flash.
-  expect(Date.now() - shownAt).toBeGreaterThanOrEqual(2800);
+  expect(Date.now() - startedAt).toBeGreaterThanOrEqual(2900);
 }
 
 async function searchGruGig(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Flight search' })).toBeVisible();
+  // why: wait for client hydration on cold vite dev boot so controlled inputs and StepPending are active.
+  await expect(page.locator('[data-funnel-ready="true"]')).toBeAttached({ timeout: 30_000 });
   await page.getByLabel('Origin (IATA)').fill('GRU');
   await page.getByLabel('Destination (IATA)').fill('GIG');
   // why: Zephyr blocks /api Route Handlers; CSRF is seeded inside invokeApi on first POST.
-  await page.getByRole('button', { name: 'Search' }).click();
-  await expectStepSpinner(page);
+  await expectStepSpinner(page, () => page.getByRole('button', { name: 'Search' }).click());
   await expect(page.getByRole('heading', { name: 'Offers' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Demo results from the local catalog')).toBeVisible();
 }
 
 async function chooseFirstOffer(page: Page) {
-  await page.getByRole('button', { name: 'Choose' }).first().click();
-  await expectStepSpinner(page);
+  await expectStepSpinner(page, () => page.getByRole('button', { name: 'Choose' }).first().click());
   await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible({ timeout: 30_000 });
 }
 
 async function goToCheckout(page: Page) {
-  await page.getByRole('link', { name: 'Continue' }).click();
-  await expectStepSpinner(page);
+  await expectStepSpinner(page, () => page.getByRole('link', { name: 'Continue' }).click());
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -56,8 +56,7 @@ test.describe('reservation funnel (C18/C19)', () => {
     await page.getByLabel('Month').fill('12');
     await page.getByLabel('Year (YY)').fill('30');
     await page.getByLabel('CVV').fill('123');
-    await page.getByRole('button', { name: 'Pay and book' }).click();
-    await expectStepSpinner(page);
+    await expectStepSpinner(page, () => page.getByRole('button', { name: 'Pay and book' }).click());
 
     await expect(page.getByRole('heading', { name: 'Reservation confirmed' })).toBeVisible({
       timeout: 30_000,
@@ -76,8 +75,7 @@ test.describe('reservation funnel (C18/C19)', () => {
     await page.getByLabel('Month').fill('12');
     await page.getByLabel('Year (YY)').fill('30');
     await page.getByLabel('CVV').fill('123');
-    await page.getByRole('button', { name: 'Pay and book' }).click();
-    await expectStepSpinner(page);
+    await expectStepSpinner(page, () => page.getByRole('button', { name: 'Pay and book' }).click());
 
     await expect(page.getByText('Payment declined')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
