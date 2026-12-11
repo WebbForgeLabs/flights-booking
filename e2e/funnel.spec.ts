@@ -2,12 +2,39 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function expectStepSpinner(page: Page, trigger: () => Promise<void>) {
   const status = page.getByRole('status', { name: 'Loading next step' });
-  // why: record before click so slow CI polling on toBeVisible does not undercount the 3s UI-06 hold.
-  const startedAt = Date.now();
+  // why: measure exact in-DOM duration via MutationObserver so trigger/polling latency never inflates UI-06's 3s check.
+  await page.evaluate(() => {
+    const selector = '[role="status"][aria-label="Loading next step"]';
+    const holder = globalThis as { __stepSpinnerDuration?: Promise<number> };
+    holder.__stepSpinnerDuration = new Promise<number>((resolve, reject) => {
+      let shownAt: number | null = null;
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error('Timed out waiting for step spinner lifecycle'));
+      }, 30_000);
+      const check = () => {
+        const present = document.querySelector(selector) !== null;
+        if (present && shownAt === null) {
+          shownAt = performance.now();
+        } else if (!present && shownAt !== null) {
+          clearTimeout(timer);
+          observer.disconnect();
+          resolve(performance.now() - shownAt);
+        }
+      };
+      const observer = new MutationObserver(check);
+      observer.observe(document.body, { childList: true, subtree: true });
+      check();
+    });
+  });
+
   await trigger();
   await expect(status).toBeVisible();
+  const visibleMs = await page.evaluate(
+    () => (globalThis as { __stepSpinnerDuration?: Promise<number> }).__stepSpinnerDuration ?? 0,
+  );
   await expect(status).toBeHidden({ timeout: 30_000 });
-  expect(Date.now() - startedAt).toBeGreaterThanOrEqual(2900);
+  expect(visibleMs).toBeGreaterThanOrEqual(2950);
 }
 
 async function searchGruGig(page: Page) {
