@@ -3,7 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 async function expectStepSpinner(page: Page) {
   const status = page.getByRole('status', { name: 'Loading next step' });
   await expect(status).toBeVisible();
+  const shownAt = Date.now();
   await expect(status).toBeHidden({ timeout: 30_000 });
+  // why: UI-06 requires at least 3s visible; 2800ms allows polling jitter while ruling out a quick flash.
+  expect(Date.now() - shownAt).toBeGreaterThanOrEqual(2800);
 }
 
 async function searchGruGig(page: Page) {

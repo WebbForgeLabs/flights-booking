@@ -46,7 +46,7 @@ export function ReviewPanel({ selectionId }: { selectionId: string }) {
         >
           Back
         </Link>
-        <Link className="btn" href={`/checkout/${selectionId}`} onClick={beginStep}>
+        <Link className="btn" href={`/checkout/${selectionId}`} onNavigate={beginStep}>
           Continue
         </Link>
       </div>

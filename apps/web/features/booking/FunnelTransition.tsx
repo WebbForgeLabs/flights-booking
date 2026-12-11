@@ -30,6 +30,8 @@ export function FunnelTransitionProvider({ children }: { children: ReactNode }) 
   const startedAtRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevPathRef = useRef(pathname);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -90,11 +92,33 @@ export function FunnelTransitionProvider({ children }: { children: ReactNode }) 
 
   useEffect(() => clearTimer, [clearTimer]);
 
+  useEffect(() => {
+    if (visible) {
+      const active = document.activeElement;
+      prevFocusRef.current = active instanceof HTMLElement ? active : null;
+      overlayRef.current?.focus();
+      return;
+    }
+    const prev = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (prev && prev.isConnected) {
+      prev.focus();
+    } else {
+      const main = document.querySelector('main');
+      if (main instanceof HTMLElement) {
+        if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+        main.focus();
+      }
+    }
+  }, [visible]);
+
   return (
     <FunnelTransitionContext.Provider value={{ beginStep, beginPending, endStep }}>
-      {children}
+      <div inert={visible}>{children}</div>
       {visible ? (
         <div
+          ref={overlayRef}
+          tabIndex={-1}
           className="step-overlay"
           role="status"
           aria-live="polite"
